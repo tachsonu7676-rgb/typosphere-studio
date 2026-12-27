@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Master Adventure Pro - Ultimate Edition</title>
+<style>
+:root {
+  --bg: #070d1e;
+  --card: #111e38;
+  --panel: #182b50;
+  --border: #284478;
+  --primary: #facc15;
+  --accent: #38bdf8;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --correct: #4ade80;
+  --wrong: #f87171;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); border: 0;
+}
+
+header {
+  background: #040813;
+  border-bottom: 2px solid var(--border);
+  padding: 0.9rem 1rem;
+  text-align: center;
+}
+header h1 { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--primary); }
+
+.container {
+  max-width: 58rem;
+  margin: 1.2rem auto;
+  padding: 0 1rem;
+  flex: 1;
+  width: 100%;
+}
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 1.2rem;
+  padding: 1.5rem;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+}
+
+.wizard-step { display: none; }
+.wizard-step.active { display: block; }
+
+.step-title { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.5rem; }
+.step-desc { color: var(--muted); margin-bottom: 1.2rem; }
+
+.form-group { margin-bottom: 1.2rem; }
+.form-group label { display: block; font-weight: 700; margin-bottom: 0.4rem; color: var(--accent); }
+.form-control {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  border: 2px solid var(--border);
+  background: #091326;
+  color: var(--text);
+  font-size: 1.1rem;
+}
+.form-control:focus { outline: none; border-color: var(--primary); }
+
+.grid-select {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.opt-btn {
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  border: 2px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.opt-btn:hover { border-color: var(--accent); }
+.opt-btn.selected {
+  border-color: var(--primary);
+  background: #1e3563;
+  color: var(--primary);
+}
+
+.btn-nav-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.btn-action {
+  background: var(--primary);
+  color: #050b18;
+  font-weight: 800;
+  border: none;
+  padding: 0.7rem 1.6rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  font-size: 1.05rem;
+}
+.btn-action:hover { filter: brightness(1.1); }
+.btn-secondary {
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+
+/* गेमिंग एरिना */
+.game-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  background: #081124;
+  border-radius: 0.8rem;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  border: 2px solid #1c3258;
+}
+
+.avatar-badge { display: flex; align-items: center; gap: 0.6rem; }
+.avatar-icon { font-size: 2.2rem; }
+.player-greet { font-weight: 800; color: var(--primary); font-size: 1.1rem; }
+.xp-wrapper { flex: 1 1 12rem; background: var(--panel); border-radius: 1rem; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+.xp-fill { background: linear-gradient(90deg, #38bdf8, #facc15); height: 100%; width: 0%; transition: width 0.3s ease; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.stat-box { background: var(--panel); padding: 0.5rem; border-radius: 0.6rem; border: 1px solid var(--border); }
+.stat-val { font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+.stat-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+
+.stream-display {
+  background: #060e1d;
+  border: 3px solid var(--border);
+  border-radius: 0.8rem;
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  overflow-x: auto;
+  user-select: none;
+  min-height: 5.5rem;
+}
+
+.stream-item {
+  font-size: 1.35rem;
+  color: #64748b;
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.stream-item.active-target {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #0b1329;
+  background: var(--primary);
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
+  transform: scale(1.05);
+}
+
+.spell-hint-box {
+  color: #fb923c;
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-size: 1.1rem;
+  margin-bottom: 0.6rem;
+  min-height: 1.5rem;
+}
+
+.main-input {
+  width: 100%;
+  padding: 1.1rem;
+  border-radius: 0.8rem;
+  border: 3px solid var(--border);
+  background: #060e1d;
+  color: var(--text);
+  font-size: 1.5rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.main-input:focus { outline: none; border-color: var(--primary); }
+.main-input.error { border-color: var(--wrong); background: #260d15; }
+
+.keyboard-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.kbd-tag { background: #081124; padding: 0.2rem 0.5rem; border-radius: 0.3rem; border: 1px solid var(--border); color: var(--accent); }
+
+.modal-overlay {
+  display: none;
+  background: rgba(4, 8, 19, 0.92);
+  position: fixed; inset: 0;
+  align-items: center; justify-content: center;
+  padding: 1rem; z-index: 100;
+}
+.modal-box {
+  background: var(--card);
+  border: 3px solid var(--primary);
+  border-radius: 1.2rem;
+  max-width: 32rem; width: 100%;
+  padding: 2rem; text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+}
+.guide-list { text-align: left; margin: 1.2rem 0; font-size: 0.95rem; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="headTitle">🚀 Typing Master Adventure Pro</h1>
+</header>
+
+<main class="container">
+  <div class="card">
+
+    <!-- चरण 1: क्रिएटर द्वार -->
+    <div id="step-admin" class="wizard-step active">
+      <h2 class="step-title" data-i18n="adminTitle">🛡️ एडमिन एक्सेस द्वार</h2>
+      <p class="step-desc" data-i18n="adminDesc">आगे बढ़ने के लिए क्रिएटर का नाम या मास्टर कोड दर्ज करें:</p>
+      <div class="form-group">
+        <label for="adminKey" data-i18n="adminLabel">क्रिएटर नाम / कोड:</label>
+        <input type="text" id="adminKey" class="form-control" placeholder="उदा: Sonu Kumar या admin">
+      </div>
+      <p id="adminErr" style="color:var(--wrong); font-weight:bold; display:none; margin-bottom:1rem;" data-i18n="adminErr">गलत नाम/कोड! 'Sonu Kumar' या 'admin' लिखें।</p>
+      <div class="btn-nav-row">
+        <button type="button" class="btn-action" id="btnAdminNext" data-i18n="next">आगे बढ़ें ➡️</button>
+      </div>
+    </div>
+
+    <!-- चरण 2: प्रोफ़ाइल और भाषा चयन -->
+    <div id="step-profile" class="wizard-step">
+      <h2 class="step-title" data-i18n="profileTitle">👤 खिलाड़ी प्रोफ़ाइल</h2>
+      <p class="step-desc" data-i18n="profileDesc">अपनी भाषा और नाम चुनें:</p>
+      
+      <div class="form-group">
+        <label for="playerName" data-i18n="nameLabel">खिलाड़ी का नाम:</label>
+        <input type="text" id="playerName" class="form-control" value="Sonu">
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="langLabel">पसंदीदा भाषा (Interface & Content):</label>
+        <div class="grid-select">
+          <button type="button" class="opt-btn selected" data-type="lang" data-val="hi">हिन्दी (Hindi)</button>
+          <button type="button" class="opt-btn" data-type="lang" data-val="en">English</button>
+        </div>
+      </div>
+
+      <div class="btn-nav-row">
+        <button type="button" class="btn-action btn-secondary" onclick="showStep('step-admin')" data-i18n="back">⬅️ पीछे</button>
+        <button type="button" class="btn-action" id="btnProfileNext" data-i18n="next">आगे बढ़ें ➡️</button>
+      </div>
+    </div>
+
+    <!-- चरण 3: लर्निंग ट्रैक और सामग्री -->
+    <div id="step-track" class="wizard-step">
+      <h2 class="step-title" data-i18n="trackTitle">🎯 अभ्यास ट्रैक चुनें</h2>
+      <p class="step-desc" data-i18n="trackDesc">आप आज क्या अभ्यास करना चाहते हैं?</p>
+
+      <div class="grid-select" id="trackGrid">
+        <button type="button" class="opt-btn selected" data-type="track" data-val="home" data-i18n="tHome">Home Row</button>
+        <button type="button" class="opt-btn" data-type="track" data-val="words" data-i18n="tWords">शब्द (Words)</button>
+        <button type="button" class="opt-btn" data-type="track" data-val="advanced" data-i18n="tAdvanced">⚡ एडवांस्ड प्रो (Symbols & Tech)</button>
+        <button type="button" class="opt-btn" data-type="track" data-val="sentences" data-i18n="tSentences">पूर्ण वाक्य (Sentences)</button>
+        <button type="button" class="opt-btn" data-type="track" data-val="custom" data-i18n="tCustom">कस्टम स्क्रैचपैड (Custom)</button>
+      </div>
+
+      <div class="form-group" id="customTextGroup" style="display:none;">
+        <label for="customInput" data-i18n="customLabel">यहाँ अपने शब्द या वाक्य टाइप/पेस्ट करें (सिस्टम इन्हें रैंडमाइज़ करेगा):</label>
+        <textarea id="customInput" class="form-control" rows="4" placeholder="उदा: कंप्यूटर ज्ञान भविष्य स्पीड #123 ..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="timeLabel">समय अवधि (Time Limit):</label>
+        <div class="grid-select" id="timeGrid">
+          <button type="button" class="opt-btn selected" data-type="time" data-val="60">1 Min</button>
+          <button type="button" class="opt-btn" data-type="time" data-val="120">2 Min</button>
+          <button type="button" class="opt-btn" data-type="time" data-val="300">5 Min</button>
+          <button type="button" class="opt-btn" data-type="time" data-val="600">10 Min</button>
+          <button type="button" class="opt-btn" data-type="time" data-val="1200">20 Min</button>
+          <button type="button" class="opt-btn" data-type="time" data-val="99999" data-i18n="tEndless">Endless (अनंत)</button>
+        </div>
+      </div>
+
+      <div class="btn-nav-row">
+        <button type="button" class="btn-action btn-secondary" onclick="showStep('step-profile')" data-i18n="back">⬅️ पीछे</button>
+        <button type="button" class="btn-action" id="btnStartGame" data-i18n="start">गेम शुरू करें 🚀</button>
+      </div>
+    </div>
+
+    <!-- मुख्य गेमिंग एरिना -->
+    <div id="step-game" class="wizard-step">
+      <div class="game-topbar">
+        <div class="avatar-badge">
+          <div class="avatar-icon" id="avIcon">🐢</div>
+          <div>
+            <div class="player-greet" id="dispPlayer">Player</div>
+            <div style="font-size:0.8rem; color:var(--muted)" id="dispRank">Novice</div>
+          </div>
+        </div>
+        <div class="xp-wrapper" title="XP Progress"><div class="xp-fill" id="xpFill"></div></div>
+        <button type="button" class="btn-action btn-secondary" style="padding:0.4rem 0.8rem; font-size:0.9rem;" id="btnVoiceToggle">🗣️ Voice: ON</button>
+        <button type="button" class="btn-action btn-secondary" style="padding:0.4rem 0.8rem; font-size:0.9rem;" id="btnOpenGuide">⌨️ Guide</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="valTime">01:00</div><div class="stat-lbl" data-i18n="lblTime">समय</div></div>
+        <div class="stat-box"><div class="stat-val" id="valWpm">0</div><div class="stat-lbl" data-i18n="lblWpm">WPM</div></div>
+        <div class="stat-box"><div class="stat-val" id="valAcc">100%</div><div class="stat-lbl" data-i18n="lblAcc">शुद्धता</div></div>
+        <div class="stat-box"><div class="stat-val" id="valStreak">0</div><div class="stat-lbl" data-i18n="lblStreak">स्ट्रीक</div></div>
+        <div class="stat-box"><div class="stat-val" id="valXp">0</div><div class="stat-lbl" data-i18n="lblXp">XP</div></div>
+      </div>
+
+      <div class="stream-display" id="streamContainer" aria-hidden="true"></div>
+      <div class="spell-hint-box" id="spellHintBox"></div>
+
+      <div id="srLive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+      <input type="text" id="gameInput" class="main-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="यहाँ टाइप करें...">
+
+      <div class="keyboard-hints">
+        <span data-i18n="lblShortcuts">शॉर्टकट:</span>
+        <span class="kbd-tag">Ctrl + Space</span> <span data-i18n="kRepeat">दोहराएँ</span>
+        <span class="kbd-tag">Ctrl + S</span> <span data-i18n="kSpell">स्पेलिंग</span>
+        <span class="kbd-tag">Esc</span> <span data-i18n="kSkip">स्किप</span>
+        <span class="kbd-tag">F1</span> <span data-i18n="kHelp">गाइड</span>
+      </div>
+
+      <div class="btn-nav-row" style="margin-top:1rem;">
+        <button type="button" class="btn-action btn-secondary" id="btnRestart" data-i18n="btnRestart">🔄 नया सत्र</button>
+        <button type="button" class="btn-action" id="btnEndEarly" data-i18n="btnFinish">समाप्त करें 🏁</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- कीबोर्ड शॉर्टकट गाइड मोडल -->
+<div id="guideModal" class="modal-overlay">
+  <div class="modal-box">
+    <h2 style="color:var(--primary); margin-bottom:0.8rem;" data-i18n="guideTitle">⌨️ कीबोर्ड शॉर्टकट गाइड</h2>
+    <div class="guide-list" id="guideContent"></div>
+    <button type="button" class="btn-action" onclick="closeGuideModal()" data-i18n="btnClose">बंद करें ✖️</button>
+  </div>
+</div>
+
+<!-- रिज़ल्ट मोडल -->
+<div id="resultModal" class="modal-overlay">
+  <div class="modal-box">
+    <h2 style="color:var(--primary); margin-bottom:0.5rem;" data-i18n="resTitle">🏆 सत्र पूर्ण!</h2>
+    <p style="color:var(--muted); margin-bottom:1.5rem;" id="resSummary">शानदार प्रदर्शन!</p>
+    <div class="stats-grid" style="margin-bottom:1.5rem;">
+      <div class="stat-box"><div class="stat-val" id="resWpm">0</div><div class="stat-lbl">WPM</div></div>
+      <div class="stat-box"><div class="stat-val" id="resAcc">0%</div><div class="stat-lbl" data-i18n="lblAcc">शुद्धता</div></div>
+      <div class="stat-box"><div class="stat-val" id="resScore">0</div><div class="stat-lbl">XP</div></div>
+    </div>
+    <button type="button" class="btn-action" onclick="closeResultModal()" data-i18n="btnContinue">आगे बढ़ें ➡️</button>
+  </div>
+</div>
+
+<script>
+const UI_TEXT = {
+  hi: {
+    appTitle: "🚀 टाइपिंग मास्टर एडवेंचर प्रो",
+    adminTitle: "🛡️ एडमिन एक्सेस द्वार",
+    adminDesc: "आगे बढ़ने के लिए क्रिएटर का नाम या मास्टर कोड दर्ज करें:",
+    adminLabel: "क्रिएटर नाम / कोड:",
+    adminErr: "गलत नाम/कोड! 'Sonu Kumar' या 'admin' लिखें।",
+    next: "आगे बढ़ें ➡️", back: "⬅️ पीछे",
+    profileTitle: "👤 खिलाड़ी प्रोफ़ाइल",
+    profileDesc: "अपनी भाषा और नाम चुनें:",
+    nameLabel: "खिलाड़ी का नाम:", langLabel: "पसंदीदा भाषा (Interface & Content):",
+    trackTitle: "🎯 अभ्यास ट्रैक चुनें",
+    trackDesc: "आप आज क्या अभ्यास करना चाहते हैं?",
+    tHome: "Home Row (शुरुआती)", tWords: "शब्द (Words)", tAdvanced: "⚡ एडवांस्ड प्रो (Symbols & Tech)",
+    tSentences: "पूर्ण वाक्य (Sentences)", tCustom: "कस्टम स्क्रैचपैड (Custom)",
+    customLabel: "यहाँ अपने शब्द टाइप/पेस्ट करें (सिस्टम इन्हें रैंडमाइज़ करेगा):",
+    timeLabel: "समय अवधि (Time Limit):", tEndless: "Endless (अनंत)",
+    start: "गेम शुरू करें 🚀",
+    lblTime: "समय", lblWpm: "WPM", lblAcc: "शुद्धता", lblStreak: "स्ट्रीक", lblXp: "XP",
+    lblShortcuts: "शॉर्टकट:", kRepeat: "दोहराएँ", kSpell: "स्पेलिंग", kSkip: "स्किप", kHelp: "गाइड",
+    btnRestart: "🔄 नया सत्र", btnFinish: "समाप्त करें 🏁",
+    resTitle: "🏆 सत्र पूर्ण!", btnContinue: "आगे बढ़ें ➡️",
+    guideTitle: "⌨️ कीबोर्ड शॉर्टकट गाइड", btnClose: "बंद करें ✖️",
+    rank1: "शुरुआती कछुआ", rank2: "तेज़ चीता", rank3: "सुपरसोनिक रॉकेट",
+    guideItems: [
+      "<b>Ctrl + Space:</b> वर्तमान शब्द को बिना किसी अंक कटौती के दोबारा सुनें।",
+      "<b>Ctrl + S:</b> वर्तमान शब्द के प्रत्येक अक्षर की स्पेलिंग अलग-अलग सुनें।",
+      "<b>Escape (Esc):</b> कठिन शब्द को बिना स्कोर खोए तुरंत स्किप करें।",
+      "<b>F1:</b> यह शॉर्टकट गाइड खोलें या बंद करें।",
+      "<b>Space / Enter:</b> टाइप किया हुआ शब्द सबमिट करें।"
+    ]
+  },
+  en: {
+    appTitle: "🚀 Typing Master Adventure Pro",
+    adminTitle: "🛡️ Creator / Admin Gate",
+    adminDesc: "Enter the creator name or master passcode to proceed:",
+    adminLabel: "Creator Name / Code:",
+    adminErr: "Incorrect name/code! Use 'Sonu Kumar' or 'admin'.",
+    next: "Next ➡️", back: "⬅️ Back",
+    profileTitle: "👤 Player Profile",
+    profileDesc: "Select your preferred language and nickname:",
+    nameLabel: "Player Name:", langLabel: "Preferred Language (Interface & Content):",
+    trackTitle: "🎯 Choose Practice Track",
+    trackDesc: "What do you want to practice today?",
+    tHome: "Home Row (Beginner)", tWords: "Words Practice", tAdvanced: "⚡ Advanced Pro (Symbols & Tech)",
+    tSentences: "Full Sentences", tCustom: "Custom Scratchpad (Custom)",
+    customLabel: "Type/Paste your custom words (System will randomize them):",
+    timeLabel: "Time Duration:", tEndless: "Endless (No Limit)",
+    start: "Start Game 🚀",
+    lblTime: "Time", lblWpm: "WPM", lblAcc: "Accuracy", lblStreak: "Streak", lblXp: "XP",
+    lblShortcuts: "Shortcuts:", kRepeat: "Repeat", kSpell: "Spell Out", kSkip: "Skip", kHelp: "Guide",
+    btnRestart: "🔄 Restart", btnFinish: "Finish Early 🏁",
+    resTitle: "🏆 Session Completed!", btnContinue: "Continue ➡️",
+    guideTitle: "⌨️ Keyboard Shortcuts Guide", btnClose: "Close ✖️",
+    rank1: "Novice Turtle", rank2: "Cheetah Speed", rank3: "Supersonic Rocket",
+    guideItems: [
+      "<b>Ctrl + Space:</b> Repeat the current target word without penalty.",
+      "<b>Ctrl + S:</b> Hear the letter-by-letter spelling breakdown.",
+      "<b>Escape (Esc):</b> Skip the current word instantly with zero penalty.",
+      "<b>F1:</b> Open or close this keyboard shortcuts guide.",
+      "<b>Space / Enter:</b> Submit the typed word."
+    ]
+  }
+};
+
+const CONTENT_BANK = {
+  hi: {
+    home: ["कक", "खख", "गग", "घघ", "कख", "गघ", "का", "की", "कु", "के", "सस", "सम", "मन", "घर", "सर", "पर", "कम", "जल"],
+    words: ["भारत", "सूरज", "किरण", "जंगल", "नदी", "पानी", "हवा", "फूल", "धरती", "किताब", "कलम", "ज्ञान", "सपना", "उड़ान", "मेहनत", "लगन", "रंग", "सफलता", "मंज़िल", "आकाश"],
+    advanced: ["#100%", "@user_99", "if(x>=10)", "cout<<'राम';", "{सत्य:1}", "राम+लक्ष्मण", "ज्ञान&विज्ञान", "[सूची_1]", "कोड:007", "प्रश्न_चिह्न?", "लक्ष्य=100", "पूर्णविराम।"],
+    sentences: [
+      "मेहनत करने वालों की कभी हार नहीं होती।",
+      "प्रकृति हमें हमेशा शांत और धैर्यवान रहना सिखाती है।",
+      "कंप्यूटर और इंटरनेट ने पूरी दुनिया को आपस में जोड़ दिया है।",
+      "हर सुबह अपने साथ आगे बढ़ने का एक नया अवसर लेकर आती है।"
+    ]
+  },
+  en: {
+    home: ["asdf", "jkl;", "asdfjkl;", "fads", "glad", "fall", "ask", "dash", "flask", "half", "jadd", "sass", "lad", "all"],
+    words: ["nature", "future", "light", "river", "cloud", "focus", "speed", "power", "energy", "planet", "galaxy", "system", "courage", "vision", "wisdom", "forest", "matrix", "stream"],
+    advanced: ["@admin_42", "#alpha_9", "const_x=10;", "fn(a,b)=>{", "true&&false", "array[0]!=null", "git_push--f", "{status:200}", "price<=$99", "regex:^[A-Z]", "test_case#1"],
+    sentences: [
+      "Consistency is the key to mastering any skill.",
+      "Technology connects human minds across the globe.",
+      "Focus on accuracy and high speed will follow naturally.",
+      "Every small practice step builds lasting confidence."
+    ]
+  }
+};
+
+// ---------- सिंथेटिक साउंड व मैजिकल ऑडियो इंजन (Web Audio API) ----------
+const SoundFX = {
+  ctx: null,
+  voiceOn: true,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+  playTone(freq, type, duration, gainVal = 0.08) {
+    this.init();
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      filter.Q.setValueAtTime(2.5, this.ctx.currentTime);
+      
+      gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+      
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch(e) {}
+  },
+  // कीस्ट्रोक मैकेनिकल क्लिक
+  keyPress() { this.playTone(650, 'triangle', 0.025, 0.04); },
+  
+  // गेम स्टार्ट होने पर: "Let's Go!" स्पेसशिप बूस्ट टोन
+  gameStartSound() {
+    this.init();
+    [220, 330, 440, 660, 880].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 'sine', 0.12, 0.06), i * 50);
+    });
+  },
+
+  // सही होने पर: "चैंपियन / Win Chime" मैजिकल क्रिस्टल आर्पेगियो
+  success() {
+    this.init();
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+      setTimeout(() => this.playTone(f, 'sine', 0.15, 0.06), i * 45);
+    });
+  },
+
+  // गलत कैरेक्टर पर: रेट्रो लेज़र बज़
+  charMismatch() { this.playTone(180, 'sawtooth', 0.07, 0.06); },
+
+  // गलत सबमिट होने पर: 8-बिट डार्क बज़र
+  fail() { 
+    this.playTone(150, 'sawtooth', 0.18, 0.09); 
+    setTimeout(() => this.playTone(110, 'square', 0.22, 0.09), 60);
+  },
+
+  // लेवल अप / कॉम्बो साउंड
+  levelUp() {
+    [400, 500, 650, 850, 1100].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.18, 0.07), i * 65));
+  },
+
+  speak(text, lang) {
+    if (!this.voiceOn || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'hi' ? 'hi-IN' : 'en-US';
+    u.rate = 1.05;
+    speechSynthesis.speak(u);
+  },
+
+  spellLetters(text, lang) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const broken = text.split('').join('... ');
+    const msg = lang === 'hi' ? "स्पेलिंग: " + broken : "Spelling: " + broken;
+    const u = new SpeechSynthesisUtterance(msg);
+    u.lang = lang === 'hi' ? 'hi-IN' : 'en-US';
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  }
+};
+
+const $ = id => document.getElementById(id);
+
+let state = {
+  lang: "hi",
+  playerName: "Sonu",
+  track: "words",
+  duration: 60,
+  timeLeft: 60,
+  isRunning: false,
+  timerId: null,
+  streamQueue: [],
+  currentWord: "",
+  streak: 0,
+  xp: 0,
+  totalChars: 0,
+  correctChars: 0,
+  failCount: 0
+};
+
+// पहला क्लिक होने पर ऑटोप्ले ऑडियो अनलॉक
+window.addEventListener('click', () => SoundFX.init(), { once: true });
+window.addEventListener('keydown', () => SoundFX.init(), { once: true });
+
+function showStep(stepId) {
+  document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+  $(stepId).classList.add('active');
+}
+
+function updateLanguage(newLang) {
+  state.lang = newLang;
+  const T = UI_TEXT[newLang];
+  $('headTitle').textContent = T.appTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (T[key]) el.textContent = T[key];
+  });
+  renderGuide();
+}
+
+function renderGuide() {
+  const T = UI_TEXT[state.lang];
+  $('guideContent').innerHTML = T.guideItems.map(item => `<div>• ${item}</div>`).join('');
+}
+
+function announce(msg) {
+  const sr = $('srLive');
+  sr.textContent = '';
+  setTimeout(() => sr.textContent = msg, 40);
+}
+
+function formatTime(sec) {
+  if (sec >= 99999) return "∞";
+  const m = Math.floor(sec / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+// एडमिन ऑथेंटिकेशन
+$('btnAdminNext').addEventListener('click', () => {
+  SoundFX.init();
+  const key = $('adminKey').value.trim().toLowerCase();
+  if (key === 'sonu kumar' || key === 'sonu' || key === 'admin') {
+    $('adminErr').style.display = 'none';
+    showStep('step-profile');
+  } else {
+    $('adminErr').style.display = 'block';
+    SoundFX.fail();
+  }
+});
+
+// भाषा चयन
+document.querySelectorAll('[data-type="lang"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-type="lang"]').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    updateLanguage(btn.getAttribute('data-val'));
+  });
+});
+
+$('btnProfileNext').addEventListener('click', () => {
+  state.playerName = $('playerName').value.trim() || "Player";
+  showStep('step-track');
+});
+
+// ट्रैक चयन
+document.querySelectorAll('[data-type="track"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-type="track"]').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.track = btn.getAttribute('data-val');
+    $('customTextGroup').style.display = state.track === 'custom' ? 'block' : 'none';
+  });
+});
+
+// टाइमर चयन
+document.querySelectorAll('[data-type="time"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-type="time"]').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.duration = parseInt(btn.getAttribute('data-val'));
+  });
+});
+
+$('btnStartGame').addEventListener('click', () => {
+  SoundFX.init();
+  SoundFX.gameStartSound();
+  initGameSession();
+  showStep('step-game');
+  $('gameInput').focus();
+});
+
+// ---------- सामग्री व रैंडमाइज़ेशन इंजन ----------
+function getSourcePool() {
+  if (state.track === 'custom') {
+    const raw = $('customInput').value.trim();
+    if (raw.length > 0) {
+      // कस्टम स्क्रैचपैड को शब्दों में तोड़कर शफ़ल करना
+      const words = raw.split(/\s+/).filter(Boolean);
+      return words.length > 0 ? words : ["demo", "word"];
+    }
+  }
+  return CONTENT_BANK[state.lang][state.track] || CONTENT_BANK[state.lang].words;
+}
+
+function refillQueue() {
+  const pool = getSourcePool();
+  while (state.streamQueue.length < 8) {
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    state.streamQueue.push(item);
+  }
+}
+
+function renderStream() {
+  const container = $('streamContainer');
+  container.innerHTML = '';
+  state.streamQueue.forEach((word, idx) => {
+    const sp = document.createElement('span');
+    sp.className = 'stream-item' + (idx === 0 ? ' active-target' : '');
+    sp.textContent = word;
+    container.appendChild(sp);
+  });
+
+  state.currentWord = state.streamQueue[0];
+  state.failCount = 0;
+  $('spellHintBox').textContent = '';
+
+  announce(state.currentWord);
+  SoundFX.speak(state.currentWord, state.lang);
+}
+
+function advanceWord() {
+  state.streamQueue.shift();
+  refillQueue();
+  renderStream();
+  $('gameInput').value = '';$('gameInput').classList.remove('error');
+}
+
+function initGameSession() {
+  clearInterval(state.timerId);
+  state.isRunning = false;
+  state.timeLeft = state.duration;
+  state.streak = 0;
+  state.xp = 0;
+  state.totalChars = 0;
+  state.correctChars = 0;
+  state.streamQueue = [];
+
+  $('dispPlayer').textContent = state.playerName;
+  $('valTime').textContent = formatTime(state.timeLeft);$('valWpm').textContent = '0';
+  $('valAcc').textContent = '100\%';$('valStreak').textContent = '0';
+  $('valXp').textContent = '0';$('xpFill').style.width = '0%';
+  $('gameInput').value = '';$('gameInput').disabled = false;
+
+  refillQueue();
+  renderStream();
+}
+
+function startTimer() {
+  state.isRunning = true;
+  state.timerId = setInterval(() => {
+    if (state.duration < 99999) {
+      state.timeLeft--;
+      $('valTime').textContent = formatTime(state.timeLeft);
+      updateStats();
+      if (state.timeLeft <= 0) endSession();
+    } else {
+      updateStats();
+    }
+  }, 1000);
+}
+
+function updateStats() {
+  const elapsed = state.duration < 99999 ? (state.duration - state.timeLeft) : 60;
+  if (elapsed <= 0) return;
+
+  const wpm = Math.round((state.correctChars / 5) / (elapsed / 60));
+  $('valWpm').textContent = Math.max(0, wpm);
+
+  const acc = state.totalChars > 0 ? Math.round((state.correctChars / state.totalChars) * 100) : 100;
+  $('valAcc').textContent = acc + '%';
+
+  const perc = Math.min(100, Math.round((state.xp / 400) * 100));
+  $('xpFill').style.width = perc + '%';
+
+  const T = UI_TEXT[state.lang];
+  if (state.xp >= 300) {
+    $('avIcon').textContent = '🚀';
+    $('dispRank').textContent = T.rank3;
+  } else if (state.xp >= 150) {
+    $('avIcon').textContent = '🐆';
+    $('dispRank').textContent = T.rank2;
+  } else {
+    $('avIcon').textContent = '🐢';
+    $('dispRank').textContent = T.rank1;
+  }
+}
+
+function endSession() {
+  clearInterval(state.timerId);
+  state.isRunning = false;
+  $('gameInput').disabled = true;
+
+  const wpm = $('valWpm').textContent;
+  const acc = $('valAcc').textContent;
+
+  $('resWpm').textContent = wpm;
+  $('resAcc').textContent = acc;
+  $('resScore').textContent = state.xp;
+  $('resSummary').textContent = `${state.playerName} | WPM: ${wpm} | Accuracy: ${acc}`;
+
+  $('resultModal').style.display = 'flex';
+  SoundFX.levelUp();
+}
+
+function closeResultModal() {
+  $('resultModal').style.display = 'none';
+  showStep('step-track');
+}
+
+// ---------- इनपुट और शॉर्टकट हैंडलर ----------
+$('gameInput').addEventListener('keydown', (e) => {
+  SoundFX.init();
+
+  // 1. Ctrl + Space: रिपीट शब्द
+  if (e.ctrlKey && e.code === 'Space') {
+    e.preventDefault();
+    SoundFX.speak(state.currentWord, state.lang);
+    announce(state.currentWord);
+    return;
+  }
+
+  // 2. Ctrl + S: स्पेलिंग ब्रेकडाउन
+  if (e.ctrlKey && (e.key === 's' || e.key === 'S')) {
+    e.preventDefault();
+    SoundFX.spellLetters(state.currentWord, state.lang);
+    $('spellHintBox').textContent = "Spell: " + state.currentWord.split('').join(' - ');
+    return;
+  }
+
+  // 3. Escape: स्किप शब्द
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    advanceWord();
+    return;
+  }
+
+  // 4. F1: गाइड खोलना
+  if (e.key === 'F1') {
+    e.preventDefault();
+    openGuideModal();
+    return;
+  }
+
+  // 5. Enter: सबमिट
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    evaluateSubmission();
+  }
+});
+
+$('gameInput').addEventListener('input', () => {
+  SoundFX.init();
+  const inputEl = $('gameInput');
+  const val = inputEl.value;
+
+  if (!state.isRunning && val.trim().length > 0) {
+    startTimer();
+  }
+
+  const trimmed = val.trimStart();
+  if (trimmed.length > 0 && !state.currentWord.startsWith(trimmed)) {
+    SoundFX.charMismatch();
+    inputEl.classList.add('error');
+  } else {
+    inputEl.classList.remove('error');
+    SoundFX.keyPress();
+  }
+
+  // स्पेस दबाने पर शब्द पूरा करना
+  if (val.endsWith(' ') && val.trim().length > 0) {
+    evaluateSubmission();
+  }
+});
+
+function evaluateSubmission() {
+  const inputEl = $('gameInput');
+  const val = inputEl.value.trim();
+  if (!val) return;
+
+  state.totalChars += val.length + 1;
+
+  if (val === state.currentWord) {
+    state.correctChars += state.currentWord.length + 1;
+    state.streak++;
+    const combo = state.streak >= 8 ? 3 : state.streak >= 4 ? 2 : 1;
+    state.xp += 10 * combo;
+
+    $('valStreak').textContent = state.streak;
+    $('valXp').textContent = state.xp;
+
+    SoundFX.success(); // चैंपियन चाइम साउंड
+    advanceWord();
+  } else {
+    state.failCount++;
+    state.streak = 0;
+    state.xp = Math.max(0, state.xp - 5);
+
+    $('valStreak').textContent = '0';$('valXp').textContent = state.xp;
+
+    SoundFX.fail();
+    inputEl.classList.add('error');
+
+    if (state.failCount >= 2) {
+      SoundFX.spellLetters(state.currentWord, state.lang);
+      $('spellHintBox').textContent = "Hint: " + state.currentWord.split('').join(' - ');
+      announce((state.lang === 'hi' ? "गलत! स्पेलिंग सुनें: " : "Incorrect! Listen spelling: ") + state.currentWord);
+    } else {
+      SoundFX.speak(state.lang === 'hi' ? "पुनः प्रयास करें" : "Try again", state.lang);
+      announce(state.currentWord);
+    }
+    inputEl.value = '';
+  }
+}
+
+function openGuideModal() { $('guideModal').style.display = 'flex'; }
+function closeGuideModal() { 
+  $('guideModal').style.display = 'none';$('gameInput').focus();
+}
+
+$('btnOpenGuide').addEventListener('click', openGuideModal);$('btnVoiceToggle').addEventListener('click', () => {
+  SoundFX.voiceOn = !SoundFX.voiceOn;
+  $('btnVoiceToggle').textContent = SoundFX.voiceOn ? '🗣️ Voice: ON' : '🔇 Voice: OFF';
+});
+
+$('btnRestart').addEventListener('click', initGameSession);$('btnEndEarly').addEventListener('click', endSession);
+
+updateLanguage('hi');
+</script>
+</body>
+</html>

@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypoSphere Studio</title>
+<style>
+:root, [data-theme="dark"] {
+  --bg:#090e1a; --card:#121a2d; --panel:#1a253f; --field:#060e1d; --border:#33466e;
+  --primary:#facc15; --onprimary:#050b18; --accent:#38bdf8; --text:#f8fafc; --muted:#a3b1c6;
+  --ok:#4ade80; --bad:#f87171;
+}
+[data-theme="contrast"] {
+  --bg:#000; --card:#000; --panel:#111; --field:#000; --border:#fff;
+  --primary:#ffff00; --onprimary:#000; --accent:#00e5ff; --text:#fff; --muted:#e6e6e6;
+  --ok:#00ff6a; --bad:#ff6b6b;
+}
+[data-theme="light"] {
+  --bg:#eef2f9; --card:#fff; --panel:#e6ecf7; --field:#f8fafc; --border:#9fb0cf;
+  --primary:#b45309; --onprimary:#fff; --accent:#0369a1; --text:#0f172a; --muted:#475569;
+  --ok:#15803d; --bad:#b91c1c;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:100%; }
+body {
+  background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column;
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",Roboto,sans-serif; line-height:1.5;
+}
+:focus-visible { outline:3px solid var(--primary); outline-offset:2px; }
+.sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+header { background:var(--card); border-bottom:2px solid var(--border); padding:.9rem 1rem; text-align:center; }
+header h1 { font-size:clamp(1.4rem,3vw,2rem); color:var(--primary); }
+header p { color:var(--muted); font-size:.9rem; }
+.container { max-width:58rem; margin:1.2rem auto; padding:0 1rem; flex:1; width:100%; }
+.card { background:var(--card); border:2px solid var(--border); border-radius:1.2rem; padding:1.5rem; box-shadow:0 12px 30px rgba(0,0,0,.35); }
+.wizard-step { display:none; } .wizard-step.active { display:block; }
+.step-title { font-size:1.5rem; color:var(--primary); margin-bottom:.4rem; }
+.step-desc { color:var(--muted); margin-bottom:1.2rem; }
+.form-group { margin-bottom:1.2rem; }
+.form-group > label, .group-label { display:block; font-weight:700; margin-bottom:.4rem; color:var(--accent); }
+.form-control { width:100%; padding:.8rem 1rem; border-radius:.6rem; border:2px solid var(--border); background:var(--field); color:var(--text); font:inherit; font-size:1.1rem; }
+.grid-select { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.7rem; margin-bottom:.4rem; }
+.opt-btn { padding:.75rem; border-radius:.6rem; border:2px solid var(--border); background:var(--panel); color:var(--text); font:inherit; font-weight:700; cursor:pointer; text-align:center; }
+.opt-btn:hover { border-color:var(--accent); }
+.opt-btn.selected { border-color:var(--primary); color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+.check-list { display:flex; flex-direction:column; gap:.7rem; background:var(--panel); padding:1rem; border-radius:.8rem; border:1px solid var(--border); margin-bottom:1.2rem; }
+.check-item { display:flex; align-items:center; gap:.7rem; font-weight:600; cursor:pointer; }
+.check-item input { width:1.2rem; height:1.2rem; accent-color:var(--primary); }
+.btn-nav-row { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:.8rem; margin-top:1.4rem; }
+.btn-action { background:var(--primary); color:var(--onprimary); font:inherit; font-weight:800; border:2px solid var(--primary); padding:.65rem 1.5rem; border-radius:.6rem; cursor:pointer; font-size:1.05rem; }
+.btn-action:hover { filter:brightness(1.1); }
+.btn-secondary { background:var(--panel); color:var(--text); border-color:var(--border); }
+.btn-small { padding:.35rem .75rem; font-size:.9rem; }
+.err { color:var(--bad); font-weight:700; margin-top:.5rem; display:none; }
+input[type=range] { width:100%; accent-color:var(--primary); }
+
+.game-topbar { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; justify-content:space-between; background:var(--field); border:2px solid var(--border); border-radius:.8rem; padding:.6rem 1rem; margin-bottom:1rem; }
+.player-info { display:flex; align-items:center; gap:.6rem; }
+.avatar-icon { font-size:2rem; }
+.player-name { font-weight:800; color:var(--primary); font-size:1.1rem; }
+.rank-name { font-size:.8rem; color:var(--muted); }
+.xp-wrapper { flex:1 1 10rem; background:var(--panel); border-radius:1rem; height:14px; overflow:hidden; border:1px solid var(--border); }
+.xp-fill { background:linear-gradient(90deg,var(--accent),var(--primary)); height:100%; width:0; transition:width .3s; }
+.top-btns { display:flex; gap:.5rem; flex-wrap:wrap; }
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:.6rem; margin-bottom:1rem; text-align:center; }
+.stat-box { background:var(--panel); padding:.5rem; border-radius:.6rem; border:1px solid var(--border); }
+.stat-val { font-size:1.5rem; font-weight:900; color:var(--primary); }
+.stat-lbl { font-size:.78rem; color:var(--muted); font-weight:700; }
+.stream-display { background:var(--field); border:3px solid var(--border); border-radius:.8rem; padding:1rem; margin-bottom:.8rem; display:flex; align-items:center; gap:.8rem; overflow-x:auto; user-select:none; min-height:5.5rem; }
+.stream-display.sent { flex-direction:column; align-items:flex-start; }
+.stream-item { font-size:1.3rem; color:var(--muted); padding:.25rem .6rem; border-radius:.5rem; white-space:nowrap; }
+.stream-display.sent .stream-item { white-space:normal; }
+.stream-item.active-target { font-size:2rem; font-weight:800; color:var(--text); background:var(--panel); border:2px solid var(--primary); white-space:pre-wrap; }
+.stream-display.sent .stream-item.active-target { font-size:1.6rem; }
+.ch.ok { color:var(--ok); }
+.ch.bad { color:var(--bad); text-decoration:underline; background:rgba(248,113,113,.18); }
+.hint-box { color:var(--accent); font-weight:700; letter-spacing:2px; min-height:1.6rem; margin-bottom:.5rem; }
+.main-input { width:100%; padding:1.1rem; border-radius:.8rem; border:3px solid var(--border); background:var(--field); color:var(--text); font:inherit; font-size:1.5rem; }
+.main-input:focus { border-color:var(--primary); outline:none; }
+.main-input.error { border-color:var(--bad); }
+.main-input.inspecting { border-style:dashed; border-color:var(--accent); }
+.keyboard-hints { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.8rem; font-size:.85rem; color:var(--muted); }
+.kbd-tag { background:var(--field); padding:.15rem .5rem; border-radius:.3rem; border:1px solid var(--border); color:var(--accent); }
+.modal-overlay { display:none; background:rgba(4,8,19,.92); position:fixed; inset:0; align-items:center; justify-content:center; padding:1rem; z-index:100; overflow-y:auto; }
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--card); border:3px solid var(--primary); border-radius:1.2rem; max-width:34rem; width:100%; padding:1.8rem; text-align:center; }
+.guide-list { text-align:left; margin:1rem 0; line-height:1.9; font-size:.95rem; }
+.chips { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin:.5rem 0 1rem; }
+.chip { background:var(--panel); border:1px solid var(--border); border-radius:2rem; padding:.2rem .8rem; font-weight:700; }
+.badge-line { font-size:1.4rem; font-weight:800; color:var(--primary); margin-bottom:.8rem; }
+.meta-line { color:var(--muted); font-size:.9rem; margin-bottom:.3rem; }
+
+.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:var(--onprimary);padding:.6rem 1rem;z-index:300;font-weight:800;border-radius:0 0 .5rem 0}
+.skip:focus{left:0}
+.opt-btn,.btn-action,.form-control{min-height:44px}
+:focus-visible{outline:4px solid var(--primary);outline-offset:3px}
+#step-game{position:relative}
+.assist-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.kb{display:flex;flex-direction:column;gap:4px;margin:.8rem 0 .2rem;align-items:center;overflow-x:auto}
+.kb.hidden{display:none}
+.kb-row{display:flex;gap:4px}
+.k{min-width:2.1rem;height:2.1rem;padding:0 .3rem;display:flex;align-items:center;justify-content:center;border-radius:.4rem;font-size:.85rem;background:var(--panel);border:1px solid hsl(var(--h),45%,40%);border-bottom-width:3px;color:var(--muted);transition:background .12s,transform .12s}
+.k.space{min-width:14rem}.k.wide{min-width:3.2rem}
+.k.next{background:hsl(var(--h),85%,62%);color:#050b18;font-weight:800;transform:translateY(2px);box-shadow:0 0 14px hsl(var(--h),90%,60%)}
+.fx-layer{position:absolute;right:1.2rem;top:42%;pointer-events:none;z-index:5}
+.fx-float{position:absolute;right:0;font-weight:900;font-size:1.6rem;color:var(--ok);animation:floatup .9s ease-out forwards;white-space:nowrap}
+.stream-display.fx-pop{animation:pop .42s ease-out}
+.main-input.fx-shake{animation:shake .36s}
+.avatar-icon.fx-bounce{animation:bounce .7s}
+.stat-box.hot{border-color:var(--primary);box-shadow:0 0 12px var(--primary)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
+@keyframes pop{0%{transform:scale(1);box-shadow:0 0 0 0 var(--ok)}40%{transform:scale(1.03);box-shadow:0 0 20px 4px var(--ok)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes floatup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) scale(1.2)}60%{transform:translateY(0)}}
+.no-fx *,.no-fx *::before,.no-fx *::after{animation:none!important;transition:none!important}
+.no-fx #confetti{display:none}
+@media (forced-colors:active){.opt-btn.selected,.k.next{outline:3px solid Highlight}.xp-fill{background:Highlight}.ch.bad{text-decoration:underline wavy}}
+
+[hidden]{display:none!important}
+.modal-overlay{align-items:flex-start}.modal-box{margin:auto}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#hdr{position:sticky;top:0;z-index:50}
+.brand-badge{display:inline-flex;align-items:center;gap:.5rem;margin-top:.5rem;padding:.4rem 1.1rem;border-radius:2rem;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;color:#f5d77a;background:linear-gradient(135deg,#0b0b0f,#1b1710);border:1.5px solid #c9a227;box-shadow:0 0 14px rgba(201,162,39,.35),inset 0 0 8px rgba(201,162,39,.15);letter-spacing:.3px;min-height:44px}
+.brand-badge::before{content:"✦"}
+.brand-badge:hover{filter:brightness(1.2)}
+.tabbar{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.tab{flex:1 1 14rem;padding:.8rem 1rem;border-radius:.8rem .8rem 0 0;border:2px solid var(--border);border-bottom:4px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.tab[aria-selected="true"]{border-bottom-color:var(--primary);color:var(--primary);background:var(--card)}
+.a-step{display:none}.a-step.active{display:block}
+.ar-hud{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:space-between;background:var(--field);border:2px solid var(--border);border-radius:.8rem;padding:.6rem 1rem;margin-bottom:.8rem}
+.ar-hearts{font-size:1.6rem;letter-spacing:.2rem}
+.ar-stage{position:relative;border:3px solid var(--border);border-radius:.8rem;overflow:hidden;background:#000;margin-bottom:.8rem}
+.ar-stage canvas{display:block;width:100%;height:auto}
+.ar-stage.shake{animation:stageShake .4s}
+@keyframes stageShake{10%,90%{transform:translate(-3px,1px)}20%,80%{transform:translate(5px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
+.ar-toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#f5d77a;padding:.25rem 1rem;border-radius:2rem;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.ar-toast.show{opacity:1}
+.bubbles{display:flex;flex-direction:column;gap:.8rem;margin:1rem 0;min-height:10rem}
+.bubble{max-width:85%;padding:.8rem 1.1rem;border-radius:1.1rem;font-size:1.15rem;font-weight:600;border:2px solid;animation:fadeIn .3s}
+.bubble .who{display:block;font-size:.8rem;font-weight:800;letter-spacing:.5px;margin-bottom:.15rem}
+.bubble.aria{align-self:flex-start;background:#3a1233;color:#ffe3f6;border-color:#f472b6}
+.bubble.leo{align-self:flex-end;background:#0e2a44;color:#dff1ff;border-color:#38bdf8}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<a href="#main" class="skip" data-i18n="skip">Skip to main content</a>
+
+<header role="banner" id="hdr">
+  <h1 id="appTitle">TypoSphere Studio</h1>
+  <p id="tagline">Accessible, gamified typing tutor</p>
+  <button type="button" class="brand-badge" id="brandBadge" data-i18n="brand" data-i18n-label="brandAria"></button>
+</header>
+
+<main class="container" id="main">
+  <div class="tabbar" role="tablist" id="tabbar" data-i18n-label="tabsLabel" hidden>
+    <button type="button" role="tab" class="tab" id="tab-classic" aria-selected="true" aria-controls="panel-classic" data-i18n="tabClassic"></button>
+    <button type="button" role="tab" class="tab" id="tab-arcade" aria-selected="false" tabindex="-1" aria-controls="panel-arcade" data-i18n="tabArcade"></button>
+  </div>
+  <div id="panel-classic" role="tabpanel" aria-labelledby="tab-classic">
+  <div class="card">
+
+    <!-- Step 1: Creator gate -->
+    <section id="step-admin" class="wizard-step active" aria-labelledby="h-admin">
+      <h2 class="step-title" id="h-admin" data-i18n="adminTitle">Creator Gate</h2>
+      <p class="step-desc" data-i18n="adminDesc"></p>
+      <div class="form-group">
+        <label for="adminKey" data-i18n="adminLabel"></label>
+        <input type="password" id="adminKey" class="form-control" autocomplete="off">
+      </div>
+      <label class="check-item" style="margin-bottom:1rem"><input type="checkbox" id="chkRemember"><span data-i18n="remember"></span></label>
+      <p id="adminErr" class="err" role="alert" data-i18n="adminErr"></p>
+      <div class="btn-nav-row"><button type="button" class="btn-action" id="btnAdminNext" data-i18n="next"></button></div>
+    </section>
+
+    <!-- Step 2: Profile -->
+    <section id="step-profile" class="wizard-step" aria-labelledby="h-profile">
+      <h2 class="step-title" id="h-profile" data-i18n="profileTitle"></h2>
+      <p class="step-desc" data-i18n="profileDesc"></p>
+
+      <div class="form-group">
+        <label for="playerName" data-i18n="nameLabel"></label>
+        <input type="text" id="playerName" class="form-control" value="Sonu" maxlength="24">
+      </div>
+
+      <div class="form-group" role="group" aria-labelledby="lbl-lang">
+        <span class="group-label" id="lbl-lang" data-i18n="langLabel"></span>
+        <div class="grid-select">
+          <button type="button" class="opt-btn selected" data-type="lang" data-val="en" aria-pressed="true">English</button>
+          <button type="button" class="opt-btn" data-type="lang" data-val="hi" aria-pressed="false">हिन्दी</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-action btn-secondary" id="btnPresetSR" data-i18n="presetSR" style="margin-bottom:1rem;width:100%"></button>
+      <div class="check-list">
+        <label class="check-item"><input type="checkbox" id="chkSound" checked><span data-i18n="optSound"></span></label>
+        <label class="check-item"><input type="checkbox" id="chkVoice" checked><span data-i18n="optVoice"></span></label>
+        <label class="check-item"><input type="checkbox" id="chkSR" checked><span data-i18n="optSR"></span></label>
+        <label class="check-item"><input type="checkbox" id="chkRobot"><span data-i18n="optRobot"></span></label>
+        <label class="check-item"><input type="checkbox" id="chkFx" checked><span data-i18n="optFx"></span></label>
+        <label class="check-item"><input type="checkbox" id="chkKb" checked><span data-i18n="optKb"></span></label>
+        <label class="check-item"><input type="checkbox" id="chkMusic" checked><span data-i18n="optMusic"></span></label>
+      </div>
+
+      <div class="form-group" role="group" aria-labelledby="lbl-theme">
+        <span class="group-label" id="lbl-theme" data-i18n="themeLabel"></span>
+        <div class="grid-select">
+          <button type="button" class="opt-btn selected" data-type="theme" data-val="dark" data-i18n="themeDark" aria-pressed="true"></button>
+          <button type="button" class="opt-btn" data-type="theme" data-val="contrast" data-i18n="themeContrast" aria-pressed="false"></button>
+          <button type="button" class="opt-btn" data-type="theme" data-val="light" data-i18n="themeLight" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="sizeRange" data-i18n="sizeLabel"></label>
+        <input type="range" id="sizeRange" min="90" max="150" step="10" value="100">
+      </div>
+      <div class="form-group">
+        <label for="volRange" data-i18n="volLabel"></label>
+        <input type="range" id="volRange" min="0" max="100" step="5" value="80">
+      </div>
+      <div class="form-group">
+        <label for="rateRange" data-i18n="rateLabel"></label>
+        <input type="range" id="rateRange" min="0.7" max="1.6" step="0.1" value="1">
+      </div>
+      <div class="form-group">
+        <label for="musicRange" data-i18n="musicLabel"></label>
+        <input type="range" id="musicRange" min="0" max="100" step="5" value="50">
+      </div>
+
+      <div class="btn-nav-row">
+        <button type="button" class="btn-action btn-secondary" id="btnProfileBack" data-i18n="back"></button>
+        <button type="button" class="btn-action" id="btnProfileNext" data-i18n="next"></button>
+      </div>
+    </section>
+
+    <!-- Step 3: Track -->
+    <section id="step-track" class="wizard-step" aria-labelledby="h-track">
+      <h2 class="step-title" id="h-track" data-i18n="trackTitle"></h2>
+      <p class="step-desc" data-i18n="trackDesc"></p>
+      <div class="grid-select" role="group" aria-labelledby="h-track">
+        <button type="button" class="opt-btn selected" data-type="track" data-val="home" data-i18n="tHome" aria-pressed="true"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="words" data-i18n="tWords" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="numbers" data-i18n="tNumbers" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="advanced" data-i18n="tAdvanced" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="sentences" data-i18n="tSentences" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="fruits" data-i18n="tKidsFruits" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="animals" data-i18n="tKidsAnimals" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="colors" data-i18n="tKidsColors" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="veggies" data-i18n="tKidsVeg" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="surprise" data-i18n="tSurprise" aria-pressed="false"></button>
+        <button type="button" class="opt-btn" data-type="track" data-val="custom" data-i18n="tCustom" aria-pressed="false"></button>
+      </div>
+      <div class="form-group" id="customGroup" style="display:none">
+        <label for="customInput" data-i18n="customLabel"></label>
+        <textarea id="customInput" class="form-control" rows="4" data-i18n-ph="customPh"></textarea>
+        <p id="customErr" class="err" role="alert" data-i18n="customEmpty"></p>
+      </div>
+      <label class="check-item" style="margin-bottom:1rem"><input type="checkbox" id="chkSudden"><span data-i18n="optSudden"></span></label>
+      <div class="form-group" role="group" aria-labelledby="lbl-time">
+        <span class="group-label" id="lbl-time" data-i18n="timeLabel"></span>
+        <div class="grid-select">
+          <button type="button" class="opt-btn selected" data-type="time" data-val="60" data-i18n="t1" aria-pressed="true"></button>
+          <button type="button" class="opt-btn" data-type="time" data-val="120" data-i18n="t2" aria-pressed="false"></button>
+          <button type="button" class="opt-btn" data-type="time" data-val="300" data-i18n="t5" aria-pressed="false"></button>
+          <button type="button" class="opt-btn" data-type="time" data-val="600" data-i18n="t10" aria-pressed="false"></button>
+          <button type="button" class="opt-btn" data-type="time" data-val="1200" data-i18n="t20" aria-pressed="false"></button>
+          <button type="button" class="opt-btn" data-type="time" data-val="0" data-i18n="tEndless" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="btn-nav-row">
+        <button type="button" class="btn-action btn-secondary" id="btnHistory" data-i18n="btnHistory"></button>
+        <button type="button" class="btn-action btn-secondary" id="btnTrackBack" data-i18n="back"></button>
+        <button type="button" class="btn-action" id="btnStart" data-i18n="start"></button>
+      </div>
+    </section>
+
+    <!-- Step 4: Game -->
+    <section id="step-game" class="wizard-step" data-i18n-label="gameLabel">
+      <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+      <div class="game-topbar">
+        <div class="player-info">
+          <div class="avatar-icon" id="avIcon" aria-hidden="true">🐢</div>
+          <div><div class="player-name" id="dispPlayer"></div><div class="rank-name" id="dispRank"></div></div>
+        </div>
+        <div class="xp-wrapper" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpBar" data-i18n-label="lblXp"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="top-btns">
+          <button type="button" class="btn-action btn-secondary btn-small" id="btnVoice" aria-pressed="true"></button>
+          <button type="button" class="btn-action btn-secondary btn-small" id="btnSound" aria-pressed="true"></button>
+          <button type="button" class="btn-action btn-secondary btn-small" id="btnGuide" data-i18n="btnGuide"></button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="valTime">01:00</div><div class="stat-lbl" data-i18n="lblTime"></div></div>
+        <div class="stat-box"><div class="stat-val" id="valWpm">0</div><div class="stat-lbl" data-i18n="lblWpm"></div></div>
+        <div class="stat-box"><div class="stat-val" id="valAcc">100%</div><div class="stat-lbl" data-i18n="lblAcc"></div></div>
+        <div class="stat-box"><div class="stat-val" id="valStreak">0</div><div class="stat-lbl" data-i18n="lblStreak"></div></div>
+        <div class="stat-box"><div class="stat-val" id="valXp">0</div><div class="stat-lbl" data-i18n="lblXp"></div></div>
+      </div>
+
+      <p id="suddenTag" class="meta-line" data-i18n="suddenTag" hidden></p>
+      <div class="stream-display" id="stream" aria-hidden="true"></div>
+      <div class="hint-box" id="hintBox" aria-hidden="true"></div>
+      <input type="text" id="gameInput" class="main-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-ph="typePh" data-i18n-label="typeLabel" aria-describedby="targetSR hintBox" aria-keyshortcuts="Control+Space Control+S Escape F1 F2 F8">
+      <div id="targetSR" class="sr-only"></div>
+      <div class="kb" id="kb" aria-hidden="true"></div>
+
+      <div class="assist-row" role="group" data-i18n-label="assistLabel">
+        <button type="button" class="btn-action btn-secondary btn-small" id="btnRepeat" data-i18n="btnRepeat"></button>
+        <button type="button" class="btn-action btn-secondary btn-small" id="btnSpell" data-i18n="btnSpell"></button>
+        <button type="button" class="btn-action btn-secondary btn-small" id="btnSkip" data-i18n="btnSkip"></button>
+        <button type="button" class="btn-action btn-secondary btn-small" id="btnStatus" data-i18n="btnStatus"></button>
+        <button type="button" class="btn-action btn-secondary btn-small" id="btnInspect" data-i18n="btnInspect"></button>
+      </div>
+      <div class="keyboard-hints" aria-hidden="true">
+        <span data-i18n="lblShortcuts"></span>
+        <span class="kbd-tag">Ctrl+Space</span><span data-i18n="kRepeat"></span>
+        <span class="kbd-tag">Ctrl+S</span><span data-i18n="kSpell"></span>
+        <span class="kbd-tag">Esc</span><span data-i18n="kSkip"></span>
+        <span class="kbd-tag">F1</span><span data-i18n="kHelp"></span>
+        <span class="kbd-tag">F2</span><span data-i18n="kInspect"></span>
+      </div>
+      <div class="btn-nav-row">
+        <button type="button" class="btn-action btn-secondary" id="btnRestart" data-i18n="btnRestart"></button>
+        <button type="button" class="btn-action" id="btnFinish" data-i18n="btnFinish"></button>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <!-- ===================== PHANTOM CHOMP ARCADE ===================== -->
+  <div id="panel-arcade" role="tabpanel" aria-labelledby="tab-arcade" hidden>
+    <div class="card">
+      <section id="ar-menu" class="a-step active" aria-labelledby="h-armenu">
+        <h2 class="step-title" id="h-armenu" data-i18n="arTitle"></h2>
+        <p class="step-desc" data-i18n="arDesc"></p>
+        <div class="form-group" role="group" aria-labelledby="lbl-pace">
+          <span class="group-label" id="lbl-pace" data-i18n="paceLabel"></span>
+          <div class="grid-select">
+            <button type="button" class="opt-btn selected" data-type="pace" data-val="1" data-i18n="pace1" aria-pressed="true"></button>
+            <button type="button" class="opt-btn" data-type="pace" data-val="1.5" data-i18n="pace15" aria-pressed="false"></button>
+            <button type="button" class="opt-btn" data-type="pace" data-val="2" data-i18n="pace2" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div class="check-list">
+          <label class="check-item"><input type="checkbox" id="chkMusic2" checked><span data-i18n="optMusic"></span></label>
+          <label class="check-item"><input type="checkbox" id="chkSkipBrief"><span data-i18n="optSkipBrief"></span></label>
+        </div>
+        <div class="form-group"><label for="musicRange2" data-i18n="musicLabel"></label><input type="range" id="musicRange2" min="0" max="100" step="5" value="50"></div>
+        <div class="form-group"><label for="volRange2" data-i18n="volLabel"></label><input type="range" id="volRange2" min="0" max="100" step="5" value="80"></div>
+        <p class="meta-line" id="arBest"></p>
+        <div class="btn-nav-row"><button type="button" class="btn-action" id="btnArStart" data-i18n="arStart"></button></div>
+      </section>
+
+      <section id="ar-story" class="a-step" aria-labelledby="arStoryTitle">
+        <h2 class="step-title" id="arStoryTitle"></h2>
+        <div class="bubbles" id="arBubbles" aria-hidden="true"></div>
+        <p class="meta-line" data-i18n="storyHint"></p>
+        <div class="btn-nav-row"><button type="button" class="btn-action btn-secondary" id="btnSkipBrief" data-i18n="btnSkipBrief"></button></div>
+      </section>
+
+      <section id="ar-play" class="a-step" data-i18n-label="arTitle">
+        <div class="ar-hud">
+          <div>
+            <div class="player-name" id="arLvl"></div>
+            <div class="rank-name"><span data-i18n="scoreLabel"></span>: <span id="arScore">0</span> · <span data-i18n="lblStreak"></span>: <span id="arStreak">0</span> · <span data-i18n="leftLabel"></span>: <span id="arLeft">0</span></div>
+          </div>
+          <div class="ar-hearts" id="arHearts" role="img"></div>
+          <div class="top-btns"><button type="button" class="btn-action btn-secondary btn-small" id="btnMusic" aria-pressed="true"></button></div>
+        </div>
+        <div class="ar-stage" id="arStage" aria-hidden="true"><canvas id="arCanvas" width="900" height="300"></canvas><div class="ar-toast" id="arToast"></div></div>
+        <input type="text" id="arInput" class="main-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-ph="arTypePh" data-i18n-label="typeLabel" aria-describedby="arTargetSR" aria-keyshortcuts="Control+Space Control+S Escape F1 F8 F9">
+        <div id="arTargetSR" class="sr-only"></div>
+        <div class="assist-row" role="group" data-i18n-label="assistLabel">
+          <button type="button" class="btn-action btn-secondary btn-small" id="arRepeat" data-i18n="btnRepeat"></button>
+          <button type="button" class="btn-action btn-secondary btn-small" id="arSpell" data-i18n="btnSpell"></button>
+          <button type="button" class="btn-action btn-secondary btn-small" id="arSkipWord" data-i18n="btnSkip"></button>
+          <button type="button" class="btn-action btn-secondary btn-small" id="arStatus" data-i18n="btnStatus"></button>
+          <button type="button" class="btn-action btn-secondary btn-small" id="arPause" data-i18n="btnPause"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Guide modal -->
+<div id="guideModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal-box">
+    <h2 id="guideTitle" style="color:var(--primary)" data-i18n="guideTitle"></h2>
+    <div class="guide-list" id="guideList"></div>
+    <button type="button" class="btn-action" id="btnGuideClose" data-i18n="btnClose"></button>
+  </div>
+</div>
+
+<!-- Result modal -->
+<div id="resultModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resTitle" aria-describedby="resSummary resBadge">
+  <div class="modal-box">
+    <h2 id="resTitle" style="color:var(--primary);margin-bottom:.4rem" data-i18n="resTitle"></h2>
+    <p class="meta-line" id="resSummary"></p>
+    <div class="badge-line" id="resBadge"></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="resWpm">0</div><div class="stat-lbl" data-i18n="lblWpm"></div></div>
+      <div class="stat-box"><div class="stat-val" id="resAcc">0%</div><div class="stat-lbl" data-i18n="lblAcc"></div></div>
+      <div class="stat-box"><div class="stat-val" id="resXp">0</div><div class="stat-lbl" data-i18n="lblXp"></div></div>
+      <div class="stat-box"><div class="stat-val" id="resStreak">0</div><div class="stat-lbl" data-i18n="lblBestStreak"></div></div>
+    </div>
+    <p class="group-label" data-i18n="resWeak"></p>
+    <div class="chips" id="resWeak"></div>
+    <div id="resTrend"></div>
+    <p class="meta-line" id="resMeta1"></p>
+    <p class="meta-line" id="resMeta2"></p>
+    <div class="btn-nav-row" style="justify-content:center">
+      <button type="button" class="btn-action btn-secondary" id="btnPracticeWeak" data-i18n="btnPracticeWeak" hidden></button>
+      <button type="button" class="btn-action btn-secondary" id="btnExport" data-i18n="btnExport"></button>
+      <button type="button" class="btn-action btn-secondary" id="btnCertDl" data-i18n="btnCertDl"></button>
+      <button type="button" class="btn-action btn-secondary" id="btnCertPrint" data-i18n="btnCertPrint"></button>
+      <button type="button" class="btn-action" id="btnResultClose" data-i18n="btnContinue"></button>
+    </div>
+  </div>
+</div>
+
+<div id="bioModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bioTitle">
+  <div class="modal-box">
+    <h2 id="bioTitle" style="color:var(--primary)" data-i18n="bioTitle"></h2>
+    <div class="guide-list" id="bioBody"></div>
+    <button type="button" class="btn-action" id="btnBioClose" data-i18n="btnClose"></button>
+  </div>
+</div>
+<div id="histModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+  <div class="modal-box">
+    <h2 id="histTitle" style="color:var(--primary)" data-i18n="histTitle"></h2>
+    <div id="histTrend"></div>
+    <p class="group-label" data-i18n="histAll"></p>
+    <ol id="histList" class="guide-list" style="padding-left:1.4rem"></ol>
+    <div class="btn-nav-row" style="justify-content:center">
+      <button type="button" class="btn-action btn-secondary" id="btnHistExport" data-i18n="btnExport"></button>
+      <button type="button" class="btn-action" id="btnHistClose" data-i18n="btnClose"></button>
+    </div>
+  </div>
+</div>
+<div id="arEndModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="arEndTitle" aria-describedby="arEndMsg">
+  <div class="modal-box">
+    <h2 id="arEndTitle" style="color:var(--primary);margin-bottom:.4rem"></h2>
+    <p class="meta-line" id="arEndMsg"></p>
+    <div class="badge-line" id="arEndBadge"></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="arEScore">0</div><div class="stat-lbl" data-i18n="scoreLabel"></div></div>
+      <div class="stat-box"><div class="stat-val" id="arELevel">1</div><div class="stat-lbl" data-i18n="lblLevel"></div></div>
+      <div class="stat-box"><div class="stat-val" id="arEAcc">0%</div><div class="stat-lbl" data-i18n="lblAcc"></div></div>
+      <div class="stat-box"><div class="stat-val" id="arEStreak">0</div><div class="stat-lbl" data-i18n="lblBestStreak"></div></div>
+    </div>
+    <div class="btn-nav-row" style="justify-content:center">
+      <button type="button" class="btn-action btn-secondary" id="btnArCertDl" data-i18n="btnCertDl"></button>
+      <button type="button" class="btn-action btn-secondary" id="btnArCertPrint" data-i18n="btnCertPrint"></button>
+      <button type="button" class="btn-action" id="btnArAgain" data-i18n="btnAgain"></button>
+      <button type="button" class="btn-action btn-secondary" id="btnArEndClose" data-i18n="btnClose"></button>
+    </div>
+  </div>
+</div>
+<div id="srLive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+<div id="srPolite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+/* =====================================================================
+   TypoSphere Studio — single file, no external dependencies.
+   Sections: helpers · translations · content · audio engine · app state ·
+   game engine · keyboard · wizard · boot
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const seg = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const graphemes = s => seg ? Array.from(seg.segment(s), x => x.segment) : Array.from(s);
+
+/* ---------- Translations (strict: one language at a time) ---------- */
+const UI = {
+  en: {
+    tagline: "Accessible, gamified typing tutor",
+    adminTitle: "Creator Gate", adminDesc: "Enter the creator name or master passcode to continue.",
+    adminLabel: "Creator name or passcode", remember: "Remember this device", adminErr: "Invalid code. Please try again.",
+    next: "Next ➡️", back: "⬅️ Back",
+    profileTitle: "Player Profile", profileDesc: "Choose your name, language and accessibility options.",
+    nameLabel: "Player name", langLabel: "Language",
+    optSound: "🔊 Sound effects (key clicks, guitar, fanfare)", optVoice: "🗣️ Speak each target aloud",
+    optSR: "♿ Screen reader announcements", optRobot: "🤖 Robotic synthesized voice for spelling",
+    themeLabel: "Theme", themeDark: "Dark", themeContrast: "High contrast", themeLight: "Light", sizeLabel: "Text size",
+    trackTitle: "Choose Practice Track", trackDesc: "Pick a module and a session length.",
+    tHome: "Home Row", tWords: "Words", tNumbers: "Numbers", tAdvanced: "Advanced Symbols", tSentences: "Full Sentences", tCustom: "Custom Text", tKidsFruits: "🍎 Kids: Fruits", tKidsAnimals: "🐯 Kids: Animals", tKidsColors: "🎨 Kids: Colors & Shapes", tKidsVeg: "🥕 Kids: Vegetables", tSurprise: "🎲 Surprise Mix",
+    tabClassic: "📚 Classic Learning Studio", tabArcade: "🎮 Phantom Chomp Arcade", tabsLabel: "Game modes",
+    brand: "TypoSphere Studio | Crafted by Sonu Kumar", brandAria: "Open creator vision and credits",
+    optSudden: "☠️ Sudden Death: a single mistake ends the session", suddenTag: "☠️ Sudden Death is on — one mistake ends the session.", suddenOver: "Sudden Death: the session ended on a mistake.",
+    btnHistory: "📈 History & export", btnPracticeWeak: "🎯 Practice weak keys", btnExport: "💾 Export report (.txt)",
+    btnCertDl: "🏅 Download certificate", btnCertPrint: "🖨️ Print certificate", btnAgain: "Play again 🔄",
+    histTitle: "📈 Progress history", histAll: "Recent sessions", trendTitle: "Last 5 sessions (speed and accuracy)", trendNone: "No sessions yet.",
+    trendUp: n => `Speed trend: up ${n} WPM across these sessions.`, trendDown: n => `Speed trend: down ${n} WPM across these sessions.`, trendFlat: "Speed trend: steady.",
+    histRow: (d, w, a) => `${d}: ${w} WPM, ${a}% accuracy`, histRowAll: (d, m, w, a, x) => `${d} · ${m}: ${w} WPM, ${a}% accuracy, ${x} points`,
+    saved: "File saved to your downloads.",
+    repTitle: "TypoSphere Studio — Progress Report", repPlayer: "Player", repDate: "Generated", repBest: "Best speed", repDay: "Daily streak",
+    repSessions: "Recent sessions", repWeak: "Weak keys (latest classic session)", repNone: "none", modeClassic: "Classic", modeArcade: "Arcade",
+    arTitle: "Phantom Chomp Arcade", arDesc: "Survive three sectors. Type each word before the monster devours it. Three lives. No penalty for Repeat, Spell or Skip — the timer even pauses while Aria speaks.",
+    paceLabel: "Timer pace", pace1: "Standard", pace15: "Relaxed ×1.5", pace2: "Very relaxed ×2",
+    optMusic: "🎵 Ambient music", optSkipBrief: "⏩ Skip the story briefing", musicLabel: "Music volume", arStart: "Begin mission 🚀",
+    arBest: b => "Best arcade score: " + b, btnSkipBrief: "⏩ Skip briefing", storyHint: "Press Space or Enter to skip.", briefTitle: "Mission Briefing",
+    lvlTitles: ["Level 1: The Phantom Shadow", "Level 2: The Data Kraken", "Level 3: The Rogue AI Titan"],
+    lblLevel: "Level", scoreLabel: "Score", leftLabel: "Words left", livesLabel: n => `Lives: ${n}`,
+    btnPause: "⏸️ Pause", btnResume: "▶️ Resume", paused: "Paused", resumed: "Resumed", musicBtn: on => "🎵 Music: " + (on ? "On" : "Off"),
+    arTypePh: "Type the word before it is eaten…",
+    eaten: n => `Chomp! The word was eaten. ${n} ${n === 1 ? "life" : "lives"} left.`,
+    arOverTitle: "💀 Game over", arOverAdvice: "Core breached — but every great architect reboots. Slow down, aim for accuracy first, and use Ctrl+Space or Ctrl+S whenever a word feels tricky. Ready when you are.",
+    arWinTitle: "🏆 Core stabilized!",
+    arStatus: (lv, li, sc, st, l) => `Level ${lv}. ${li} lives. Score ${sc}. Streak ${st}. ${l} words left in this sector.`,
+    wm: "Sonu Kumar Edition — Unstoppable!", cheers: ["Brilliant!", "Bravo!"], nameAria: "Aria", nameLeo: "Leo",
+    story: {
+      prologue: [
+        ["leo", "Year 2099. The central data matrix is destabilizing. Malicious glitches are consuming every word in the global stream."],
+        ["aria", "Only one safeguard remains intact — the TypoSphere Core, designed by Master Architect Sonu Kumar."],
+        ["leo", "Your keyboard is the terminal. Your typing speed generates the kinetic shield."],
+        ["aria", "Stay calm, feel the rhythm, and protect the core. Transmission live in 3... 2... 1... Let's go!"]
+      ],
+      lv: [
+        [["aria", "Watch out! The Phantom Chomp is creeping from the sector shadows!"], ["leo", "Maintain your keystroke momentum. Don't let it swallow your words!"]],
+        [["leo", "Sector 1 secured! But the Cyber Kraken has surfaced in the data ocean."], ["aria", "The words are oscillating on digital waves. Calibrate your focus!"]],
+        [["aria", "Emergency alert! The Rogue AI Titan is locking down the core!"], ["leo", "Engage maximum speed! This is the ultimate test designed by Sonu Kumar!"]]
+      ],
+      win: [["aria", "Core stabilized!"], ["leo", "Outstanding victory, Architect!"]]
+    },
+    bioTitle: "Creator Vision & Credits",
+    bioBody: [
+      "<b>Vision.</b> “Technology becomes a real revolution only when it is easy and enjoyable for everyone.” TypoSphere Studio is built so that sighted learners, screen-reader users and children can all learn to type on equal terms.",
+      "<b>Architecture.</b> One standalone HTML file: pure HTML, CSS and JavaScript with no libraries, no network and no audio files. Every sound, the ambient music and the character effects are synthesized live with the Web Audio API; the arcade stage is drawn on Canvas.",
+      "<b>Portfolio.</b> Classic Learning Studio (home row, words, numbers, symbols, sentences, kids sections, custom text) · Phantom Chomp Arcade (three story levels) · Key inspector · Progress history and certificates.",
+      "<b>Crafted by Sonu Kumar — Master Architect.</b>"
+    ],
+    certTitle: "Certificate of Achievement", certIssued: "This certifies that", certFor: "has completed a TypoSphere Studio session",
+    certArch: "Master Architect: Sonu Kumar", certDate: "Date", certWpm: "Speed (WPM)", certAcc: "Accuracy", certScore: "Score", certMode: "Mode",
+    skip: "Skip to main content", gameLabel: "Typing game", assistLabel: "Game actions",
+    presetSR: "♿ I use a screen reader — apply recommended settings", presetDone: "Screen reader settings applied: announcements on, spoken targets off.",
+    optFx: "✨ Visual effects (glow, motion, confetti)", optKb: "⌨️ On-screen keyboard with finger guide",
+    volLabel: "Sound volume", rateLabel: "Speech speed",
+    btnRepeat: "🔁 Repeat", btnSpell: "🔤 Spell", btnSkip: "⏭️ Skip", btnStatus: "📊 Status", btnInspect: "🔍 Key inspector", typeThis: "Type",
+    status: (tm, w, a, s, x) => `Time ${tm}. ${w} words per minute. Accuracy ${a}. Streak ${s}. ${x} XP.`,
+    customLabel: "Paste your text (words appear in random order)", customPh: "Paste words or sentences here…",
+    customEmpty: "Add some text first.",
+    timeLabel: "Session length", t1: "1 min", t2: "2 min", t5: "5 min", t10: "10 min", t20: "20 min", tEndless: "Endless",
+    start: "Start game 🚀",
+    lblTime: "Time", lblWpm: "WPM", lblAcc: "Accuracy", lblStreak: "Streak", lblXp: "XP", lblBestStreak: "Best streak",
+    typePh: "Start typing here…", typeLabel: "Typing input",
+    lblShortcuts: "Shortcuts:", kRepeat: "Repeat", kSpell: "Spell", kSkip: "Skip", kHelp: "Guide", kInspect: "Key inspector",
+    btnRestart: "🔄 Restart", btnFinish: "Finish 🏁", btnGuide: "⌨️ Guide",
+    voice: "Voice", sound: "Sound", on: "On", off: "Off",
+    resTitle: "🏆 Session complete!", resWeak: "Weak keys", btnContinue: "Continue ➡️",
+    guideTitle: "⌨️ Keyboard Shortcuts", btnClose: "Close ✖️",
+    rank1: "Novice", rank2: "Speedster", rank3: "Rocket", rank4: "Grandmaster",
+    guideItems: [
+      "<b>Ctrl + Space:</b> repeat the target, no penalty.",
+      "<b>Ctrl + S:</b> spell the target letter by letter.",
+      "<b>Esc:</b> skip the target, no penalty.",
+      "<b>F1:</b> open or close this guide.",
+      "<b>F2:</b> key inspector — press any key to hear its name, finger and row.",
+      "<b>F3 / F4:</b> toggle voice / toggle sound.",
+      "<b>F8:</b> hear your status: time, speed, accuracy, streak, XP.",
+      "<b>Ctrl + B:</b> creator vision and credits.",
+      "<b>F9:</b> pause or resume (arcade).",
+      "<b>Space / Enter:</b> skip story dialogue (arcade).",
+      "<b>Space or Enter:</b> submit a word. Sentences submit with Enter or when complete."
+    ],
+    tryAgain: "Try again", spellIs: "Spelling", hint: "Hint",
+    inspectOn: "Key inspector on. Press any key.", inspectOff: "Key inspector off.",
+    secLeft: n => n + " seconds left", rankUp: r => "Level up! " + r, combo: n => "Streak of " + n,
+    voiceMsg: on => "Voice " + (on ? "on" : "off"), soundMsg: on => "Sound " + (on ? "on" : "off"),
+    summary: (n, w, a, x) => `${n}: ${w} WPM, ${a}% accuracy, ${x} XP`,
+    badge: { none: "Keep practicing", bronze: "🥉 Bronze", silver: "🥈 Silver", gold: "🥇 Gold", platinum: "💎 Platinum" },
+    newBest: "New personal best!", bestWpm: b => "Best speed: " + b + " WPM", dayStreak: n => "Daily streak: " + n + (n === 1 ? " day" : " days"),
+    noWeak: "No weak keys — great job!",
+    fingers: ["Left pinky", "Left ring finger", "Left middle finger", "Left index finger", "Thumb", "Right index finger", "Right middle finger", "Right ring finger", "Right pinky"],
+    rows: { number: "number row", top: "top row", home: "home row", bottom: "bottom row" },
+    sym: { '@': 'at sign', '#': 'hash', '$': 'dollar', '%': 'percent', '&': 'ampersand', '*': 'asterisk', '(': 'open parenthesis', ')': 'close parenthesis', '_': 'underscore', '+': 'plus', '=': 'equals', '{': 'open brace', '}': 'close brace', '[': 'open bracket', ']': 'close bracket', '<': 'less than', '>': 'greater than', '/': 'slash', ';': 'semicolon', ':': 'colon', ',': 'comma', '.': 'period', '!': 'exclamation mark', '?': 'question mark', '-': 'dash', "'": 'apostrophe', '"': 'quote', '^': 'caret', '|': 'pipe', '\\': 'backslash', ' ': 'space', '।': 'danda' }
+  },
+  hi: {
+    tagline: "सुलभ और खेल-आधारित टाइपिंग ट्यूटर",
+    adminTitle: "क्रिएटर द्वार", adminDesc: "आगे बढ़ने के लिए क्रिएटर का नाम या मास्टर कोड दर्ज करें।",
+    adminLabel: "क्रिएटर नाम या कोड", remember: "इस डिवाइस को याद रखें", adminErr: "गलत कोड। कृपया दोबारा प्रयास करें।",
+    next: "आगे बढ़ें ➡️", back: "⬅️ पीछे",
+    profileTitle: "खिलाड़ी प्रोफ़ाइल", profileDesc: "नाम, भाषा और सुलभता विकल्प चुनें।",
+    nameLabel: "खिलाड़ी का नाम", langLabel: "भाषा",
+    optSound: "🔊 ध्वनि प्रभाव (की-क्लिक, गिटार, फ़ैनफ़ेयर)", optVoice: "🗣️ हर लक्ष्य शब्द बोलकर सुनाएँ",
+    optSR: "♿ स्क्रीन रीडर घोषणाएँ", optRobot: "🤖 स्पेलिंग के लिए रोबोटिक आवाज़",
+    themeLabel: "थीम", themeDark: "गहरी", themeContrast: "उच्च कंट्रास्ट", themeLight: "हल्की", sizeLabel: "अक्षर का आकार",
+    trackTitle: "अभ्यास ट्रैक चुनें", trackDesc: "मॉड्यूल और सत्र की अवधि चुनें।",
+    tHome: "होम रो और मात्राएँ", tWords: "शब्द", tNumbers: "अंक", tAdvanced: "एडवांस्ड सिंबल्स", tSentences: "पूर्ण वाक्य", tCustom: "कस्टम टेक्स्ट", tKidsFruits: "🍎 बच्चे: फल", tKidsAnimals: "🐯 बच्चे: जानवर", tKidsColors: "🎨 बच्चे: रंग और आकार", tKidsVeg: "🥕 बच्चे: सब्ज़ियाँ", tSurprise: "🎲 सरप्राइज़ मिक्स",
+    tabClassic: "📚 क्लासिक लर्निंग स्टूडियो", tabArcade: "🎮 फ़ैंटम चॉम्प आर्केड", tabsLabel: "खेल मोड",
+    brand: "टाइपोस्फ़ियर स्टूडियो | सोनू कुमार द्वारा निर्मित", brandAria: "क्रिएटर का विज़न और क्रेडिट खोलें",
+    optSudden: "☠️ सडन डेथ: एक भी गलती पर सत्र समाप्त", suddenTag: "☠️ सडन डेथ चालू है — एक गलती पर सत्र समाप्त।", suddenOver: "सडन डेथ: गलती होते ही सत्र समाप्त।",
+    btnHistory: "📈 इतिहास और निर्यात", btnPracticeWeak: "🎯 कमज़ोर कुंजियों का अभ्यास", btnExport: "💾 रिपोर्ट निर्यात (.txt)",
+    btnCertDl: "🏅 प्रमाणपत्र डाउनलोड", btnCertPrint: "🖨️ प्रमाणपत्र प्रिंट", btnAgain: "फिर से खेलें 🔄",
+    histTitle: "📈 प्रगति इतिहास", histAll: "हालिया सत्र", trendTitle: "पिछले 5 सत्र (गति और शुद्धता)", trendNone: "अभी कोई सत्र नहीं।",
+    trendUp: n => `गति का रुझान: इन सत्रों में ${n} WPM बढ़ी।`, trendDown: n => `गति का रुझान: इन सत्रों में ${n} WPM घटी।`, trendFlat: "गति का रुझान: स्थिर।",
+    histRow: (d, w, a) => `${d}: ${w} WPM, ${a}% शुद्धता`, histRowAll: (d, m, w, a, x) => `${d} · ${m}: ${w} WPM, ${a}% शुद्धता, ${x} अंक`,
+    saved: "फ़ाइल आपके डाउनलोड में सेव हो गई।",
+    repTitle: "टाइपोस्फ़ियर स्टूडियो — प्रगति रिपोर्ट", repPlayer: "खिलाड़ी", repDate: "तैयार किया गया", repBest: "सर्वश्रेष्ठ गति", repDay: "दैनिक स्ट्रीक",
+    repSessions: "हालिया सत्र", repWeak: "कमज़ोर कुंजियाँ (नवीनतम क्लासिक सत्र)", repNone: "कोई नहीं", modeClassic: "क्लासिक", modeArcade: "आर्केड",
+    arTitle: "फ़ैंटम चॉम्प आर्केड", arDesc: "तीन सेक्टर पार करें। राक्षस के निगलने से पहले हर शब्द टाइप करें। तीन जीवन। दोहराने, स्पेलिंग या छोड़ने पर कोई दंड नहीं — आरिया के बोलते समय टाइमर रुक भी जाता है।",
+    paceLabel: "टाइमर की गति", pace1: "सामान्य", pace15: "आरामदायक ×1.5", pace2: "बहुत आरामदायक ×2",
+    optMusic: "🎵 शांत पृष्ठभूमि संगीत", optSkipBrief: "⏩ कहानी की ब्रीफ़िंग छोड़ें", musicLabel: "संगीत की मात्रा", arStart: "मिशन शुरू करें 🚀",
+    arBest: b => "सर्वश्रेष्ठ आर्केड स्कोर: " + b, btnSkipBrief: "⏩ ब्रीफ़िंग छोड़ें", storyHint: "छोड़ने के लिए Space या Enter दबाएँ।", briefTitle: "मिशन ब्रीफ़िंग",
+    lvlTitles: ["लेवल 1: फ़ैंटम की परछाईं", "लेवल 2: डेटा क्रैकेन", "लेवल 3: रोग AI टाइटन"],
+    lblLevel: "लेवल", scoreLabel: "स्कोर", leftLabel: "बचे शब्द", livesLabel: n => `जीवन: ${n}`,
+    btnPause: "⏸️ रोकें", btnResume: "▶️ जारी रखें", paused: "रुका हुआ", resumed: "जारी", musicBtn: on => "🎵 संगीत: " + (on ? "चालू" : "बंद"),
+    arTypePh: "शब्द के निगले जाने से पहले टाइप करें…",
+    eaten: n => `चॉम्प! शब्द निगल लिया गया। ${n} जीवन बचे।`,
+    arOverTitle: "💀 खेल समाप्त", arOverAdvice: "कोर भेद दिया गया — पर हर महान आर्किटेक्ट फिर से शुरुआत करता है। धीरे चलिए, पहले शुद्धता पर ध्यान दीजिए, और कठिन शब्द पर Ctrl+Space या Ctrl+S का उपयोग कीजिए। जब तैयार हों, शुरू कीजिए।",
+    arWinTitle: "🏆 कोर स्थिर हो गया!",
+    arStatus: (lv, li, sc, st, l) => `लेवल ${lv}। ${li} जीवन। स्कोर ${sc}। स्ट्रीक ${st}। इस सेक्टर में ${l} शब्द बचे।`,
+    wm: "सोनू कुमार संस्करण — अजेय!", cheers: ["शानदार!", "बहुत खूब!"], nameAria: "आरिया", nameLeo: "कबीर",
+    story: {
+      prologue: [
+        ["leo", "साल 2099। केंद्रीय डेटा मैट्रिक्स अस्थिर हो रहा है। दुर्भावनापूर्ण ग्लिच वैश्विक स्ट्रीम के हर शब्द को निगल रहे हैं।"],
+        ["aria", "केवल एक सुरक्षा कवच बचा है — टाइपोस्फ़ियर कोर, जिसे मास्टर आर्किटेक्ट सोनू कुमार ने रचा है।"],
+        ["leo", "आपका कीबोर्ड ही टर्मिनल है। आपकी टाइपिंग गति गतिज कवच बनाती है।"],
+        ["aria", "शांत रहिए, लय को महसूस कीजिए और कोर की रक्षा कीजिए। प्रसारण शुरू होने में 3... 2... 1... चलिए!"]
+      ],
+      lv: [
+        [["aria", "सावधान! फ़ैंटम चॉम्प सेक्टर की परछाइयों से रेंगता आ रहा है!"], ["leo", "कीस्ट्रोक की रफ़्तार बनाए रखिए। उसे आपके शब्द निगलने मत दीजिए!"]],
+        [["leo", "सेक्टर 1 सुरक्षित! लेकिन साइबर क्रैकेन डेटा सागर में उभर आया है।"], ["aria", "शब्द डिजिटल लहरों पर डोल रहे हैं। अपना ध्यान साधिए!"]],
+        [["aria", "आपातकालीन चेतावनी! रोग AI टाइटन कोर को जकड़ रहा है!"], ["leo", "अधिकतम गति से जुटिए! यह सोनू कुमार द्वारा रचा गया अंतिम इम्तिहान है!"]]
+      ],
+      win: [["aria", "कोर स्थिर हो गया!"], ["leo", "शानदार जीत, आर्किटेक्ट!"]]
+    },
+    bioTitle: "क्रिएटर विज़न और क्रेडिट",
+    bioBody: [
+      "<b>विज़न।</b> “टेक्नोलॉजी जब सबके लिए आसान और मनोरंजक बने, तभी वह असली क्रांति है।” टाइपोस्फ़ियर स्टूडियो इसलिए बना है कि देख सकने वाले शिक्षार्थी, स्क्रीन रीडर उपयोगकर्ता और बच्चे — सभी बराबरी से टाइपिंग सीख सकें।",
+      "<b>आर्किटेक्चर।</b> एक ही स्टैंडअलोन HTML फ़ाइल: शुद्ध HTML, CSS और JavaScript — कोई लाइब्रेरी, नेटवर्क या ऑडियो फ़ाइल नहीं। हर ध्वनि, पृष्ठभूमि संगीत और किरदारों के प्रभाव Web Audio API से लाइव बनते हैं; आर्केड का मंच Canvas पर बनाया गया है।",
+      "<b>पोर्टफ़ोलियो।</b> क्लासिक लर्निंग स्टूडियो (होम रो, शब्द, अंक, सिंबल्स, वाक्य, बच्चों के सेक्शन, कस्टम टेक्स्ट) · फ़ैंटम चॉम्प आर्केड (तीन कहानी-लेवल) · कुंजी जाँच · प्रगति इतिहास और प्रमाणपत्र।",
+      "<b>सोनू कुमार द्वारा निर्मित — मास्टर आर्किटेक्ट।</b>"
+    ],
+    certTitle: "उपलब्धि प्रमाणपत्र", certIssued: "प्रमाणित किया जाता है कि", certFor: "ने टाइपोस्फ़ियर स्टूडियो का सत्र पूरा किया",
+    certArch: "मास्टर आर्किटेक्ट: सोनू कुमार", certDate: "दिनांक", certWpm: "गति (WPM)", certAcc: "शुद्धता", certScore: "स्कोर", certMode: "मोड",
+    skip: "मुख्य सामग्री पर जाएँ", gameLabel: "टाइपिंग खेल", assistLabel: "खेल की क्रियाएँ",
+    presetSR: "♿ मैं स्क्रीन रीडर इस्तेमाल करता हूँ — सुझाई गई सेटिंग लगाएँ", presetDone: "स्क्रीन रीडर सेटिंग लागू: घोषणाएँ चालू, बोले गए लक्ष्य बंद।",
+    optFx: "✨ दृश्य प्रभाव (चमक, गति, कॉन्फ़ेटी)", optKb: "⌨️ ऑन-स्क्रीन कीबोर्ड और उँगली गाइड",
+    volLabel: "ध्वनि की मात्रा", rateLabel: "बोलने की गति",
+    btnRepeat: "🔁 दोहराएँ", btnSpell: "🔤 स्पेलिंग", btnSkip: "⏭️ छोड़ें", btnStatus: "📊 स्थिति", btnInspect: "🔍 कुंजी जाँच", typeThis: "टाइप करें",
+    status: (tm, w, a, s, x) => `समय ${tm}। ${w} शब्द प्रति मिनट। शुद्धता ${a}। स्ट्रीक ${s}। ${x} XP।`,
+    customLabel: "अपना टेक्स्ट यहाँ चिपकाएँ (शब्द रैंडम क्रम में आएँगे)", customPh: "शब्द या वाक्य यहाँ चिपकाएँ…",
+    customEmpty: "पहले कुछ टेक्स्ट जोड़ें।",
+    timeLabel: "सत्र की अवधि", t1: "1 मिनट", t2: "2 मिनट", t5: "5 मिनट", t10: "10 मिनट", t20: "20 मिनट", tEndless: "अनंत",
+    start: "खेल शुरू करें 🚀",
+    lblTime: "समय", lblWpm: "WPM", lblAcc: "शुद्धता", lblStreak: "स्ट्रीक", lblXp: "XP", lblBestStreak: "सर्वश्रेष्ठ स्ट्रीक",
+    typePh: "यहाँ टाइप करना शुरू करें…", typeLabel: "टाइपिंग इनपुट",
+    lblShortcuts: "शॉर्टकट:", kRepeat: "दोहराएँ", kSpell: "स्पेलिंग", kSkip: "छोड़ें", kHelp: "गाइड", kInspect: "कुंजी जाँच",
+    btnRestart: "🔄 नया सत्र", btnFinish: "समाप्त 🏁", btnGuide: "⌨️ गाइड",
+    voice: "आवाज़", sound: "ध्वनि", on: "चालू", off: "बंद",
+    resTitle: "🏆 सत्र पूर्ण!", resWeak: "कमज़ोर कुंजियाँ", btnContinue: "आगे बढ़ें ➡️",
+    guideTitle: "⌨️ कीबोर्ड शॉर्टकट", btnClose: "बंद करें ✖️",
+    rank1: "शुरुआती", rank2: "तेज़ धावक", rank3: "रॉकेट", rank4: "ग्रैंडमास्टर",
+    guideItems: [
+      "<b>Ctrl + Space:</b> लक्ष्य दोबारा सुनें, कोई अंक नहीं कटेगा।",
+      "<b>Ctrl + S:</b> लक्ष्य की स्पेलिंग अक्षर-अक्षर सुनें।",
+      "<b>Esc:</b> लक्ष्य छोड़ें, कोई अंक नहीं कटेगा।",
+      "<b>F1:</b> यह गाइड खोलें या बंद करें।",
+      "<b>F2:</b> कुंजी जाँच — कोई भी कुंजी दबाएँ और उसका नाम, उँगली व रो सुनें।",
+      "<b>F3 / F4:</b> आवाज़ / ध्वनि चालू-बंद करें।",
+      "<b>F8:</b> अपनी स्थिति सुनें: समय, गति, शुद्धता, स्ट्रीक, XP।",
+      "<b>Ctrl + B:</b> क्रिएटर विज़न और क्रेडिट।",
+      "<b>F9:</b> रोकें या जारी रखें (आर्केड)।",
+      "<b>Space / Enter:</b> कहानी का संवाद छोड़ें (आर्केड)।",
+      "<b>Space या Enter:</b> शब्द जमा करें। वाक्य Enter से या पूरा होने पर जमा होते हैं।"
+    ],
+    tryAgain: "फिर से प्रयास करें", spellIs: "स्पेलिंग", hint: "संकेत",
+    inspectOn: "कुंजी जाँच चालू। कोई भी कुंजी दबाएँ।", inspectOff: "कुंजी जाँच बंद।",
+    secLeft: n => n + " सेकंड बाकी", rankUp: r => "लेवल अप! " + r, combo: n => n + " की स्ट्रीक",
+    voiceMsg: on => "आवाज़ " + (on ? "चालू" : "बंद"), soundMsg: on => "ध्वनि " + (on ? "चालू" : "बंद"),
+    summary: (n, w, a, x) => `${n}: ${w} WPM, ${a}% शुद्धता, ${x} XP`,
+    badge: { none: "अभ्यास जारी रखें", bronze: "🥉 ब्रॉन्ज़", silver: "🥈 सिल्वर", gold: "🥇 गोल्ड", platinum: "💎 प्लैटिनम" },
+    newBest: "नया व्यक्तिगत रिकॉर्ड!", bestWpm: b => "सर्वश्रेष्ठ गति: " + b + " WPM", dayStreak: n => "दैनिक स्ट्रीक: " + n + " दिन",
+    noWeak: "कोई कमज़ोर कुंजी नहीं — शानदार!",
+    fingers: ["बायाँ कनिष्ठा", "बायाँ अनामिका", "बायाँ मध्यमा", "बायाँ तर्जनी", "अँगूठा", "दायाँ तर्जनी", "दायाँ मध्यमा", "दायाँ अनामिका", "दायाँ कनिष्ठा"],
+    rows: { number: "नंबर रो", top: "ऊपरी रो", home: "होम रो", bottom: "निचली रो" },
+    sym: { '@': 'एट', '#': 'हैश', '$': 'डॉलर', '%': 'प्रतिशत', '&': 'एंड', '*': 'तारा', '(': 'कोष्ठक खुला', ')': 'कोष्ठक बंद', '_': 'अंडरस्कोर', '+': 'जमा', '=': 'बराबर', '{': 'ब्रेस खुला', '}': 'ब्रेस बंद', '[': 'ब्रैकेट खुला', ']': 'ब्रैकेट बंद', '<': 'से छोटा', '>': 'से बड़ा', '/': 'स्लैश', ';': 'अर्धविराम', ':': 'कोलन', ',': 'अल्पविराम', '.': 'बिंदु', '!': 'विस्मयादिबोधक', '?': 'प्रश्नचिह्न', '-': 'हाइफ़न', "'": 'एपॉस्ट्रॉफ़ी', '"': 'उद्धरण', '^': 'कैरेट', '|': 'पाइप', '\\': 'बैकस्लैश', ' ': 'स्पेस', '।': 'पूर्णविराम' }
+  }
+};
+
+/* ---------- Practice content ---------- */
+const BANK = {
+  en: {
+    home: ["asdf", "jkl;", "fads", "glad", "fall", "ask", "dash", "flask", "half", "salad", "sass", "all", "slash", "hall", "lads", "fads", "gash"],
+    words: ["nature", "future", "light", "river", "cloud", "focus", "speed", "power", "energy", "planet", "galaxy", "system", "courage", "vision", "wisdom", "forest", "matrix", "stream", "bridge", "rhythm", "silver", "thunder", "journey", "harbor"],
+    numbers: ["2026", "1048", "77", "305", "9081", "3.14", "10:30", "45%", "2,500", "12/05", "600", "8-1-4", "$99", "1999", "42"],
+    advanced: ["@admin_42", "#alpha_9", "const_x=10;", "fn(a,b)=>{", "true&&false", "array[0]!=null", "price<=$99", "{status:200}", "regex:^[A-Z]", "if(x>=10)", "a|b", "path/to/file", "(x+y)*2"],
+    sentences: [
+      "Consistency is the key to mastering any skill.",
+      "Technology connects human minds across the globe.",
+      "Focus on accuracy and high speed will follow naturally.",
+      "Every small practice step builds lasting confidence.",
+      "A calm mind and steady hands type the fastest."
+    ]
+  },
+  hi: {
+    home: ["कक", "खख", "गग", "घघ", "कख", "गघ", "का", "कि", "की", "कु", "कू", "के", "कै", "को", "कौ", "सम", "मन", "घर", "सर", "पर", "कम", "जल"],
+    words: ["भारत", "सूरज", "किरण", "जंगल", "नदी", "पानी", "हवा", "फूल", "धरती", "किताब", "कलम", "ज्ञान", "सपना", "उड़ान", "मेहनत", "लगन", "रंग", "सफलता", "मंज़िल", "आकाश", "विश्वास", "साहस"],
+    numbers: ["2026", "1048", "77", "305", "9081", "3.14", "10:30", "45%", "2,500", "12/05", "600", "₹99", "1999", "42"],
+    advanced: ["#100%", "@user_99", "if(x>=10)", "{सत्य:1}", "राम+लक्ष्मण", "ज्ञान&विज्ञान", "[सूची_1]", "प्रश्न?", "लक्ष्य=100", "पूर्णविराम।", "दिन/रात", "(भारत)"],
+    sentences: [
+      "मेहनत करने वालों की कभी हार नहीं होती।",
+      "प्रकृति हमें हमेशा शांत और धैर्यवान रहना सिखाती है।",
+      "कंप्यूटर और इंटरनेट ने पूरी दुनिया को आपस में जोड़ दिया है।",
+      "हर सुबह अपने साथ आगे बढ़ने का एक नया अवसर लेकर आती है।",
+      "लगन और निरंतर अभ्यास से कठिन काम भी सरल बन जाता है।"
+    ]
+  }
+};
+
+/* ---------- Extra banks: kids sections, fun words, bigger vocabulary ---------- */
+Object.assign(BANK.en, {
+  fruits: ["apple","mango","banana","grapes","orange","papaya","guava","lemon","cherry","peach","pear","plum","melon","kiwi","lychee","coconut","pineapple","pomegranate","strawberry","blueberry","apricot","fig","date","watermelon","tangerine","mulberry","jackfruit","avocado","raspberry","dragonfruit"],
+  animals: ["tiger","lion","zebra","panda","monkey","rabbit","parrot","dolphin","giraffe","elephant","peacock","penguin","turtle","koala","camel","donkey","sparrow","kangaroo","squirrel","butterfly","owl","cheetah","hippo","crocodile","octopus","eagle","whale","hedgehog","deer","fox"],
+  colors: ["red","blue","green","yellow","orange","purple","pink","brown","black","white","golden","silver","circle","square","triangle","star","heart","rainbow","oval","diamond"],
+  veggies: ["potato","tomato","onion","carrot","spinach","cabbage","cucumber","pumpkin","radish","peas","corn","garlic","ginger","beetroot","broccoli","brinjal","cauliflower","okra","turnip","mushroom"],
+  fun: ["whisper","lantern","cosmos","pirate","volcano","compass","jigsaw","mystery","treasure","dragon","orbit","puzzle","rocket","jungle","glacier","sunrise","carnival","echo","comet","meadow","pyramid","lightning","telescope","island","wizard","legend","firefly","canyon","marathon","lighthouse"]
+});
+BANK.en.words = BANK.en.words.concat(["garden","melody","puzzle","castle","ocean","pencil","window","mirror","pocket","bicycle","blanket","chimney","diamond","feather","harvest","horizon","kingdom","lantern","monsoon","orchard"]);
+Object.assign(BANK.hi, {
+  fruits: ["आम","सेब","केला","अंगूर","संतरा","अनार","पपीता","तरबूज","खरबूजा","नाशपाती","अमरूद","लीची","नारियल","अनानास","चीकू","जामुन","स्ट्रॉबेरी","नींबू","बेर","कटहल","आड़ू","खजूर","अंजीर","कीवी"],
+  animals: ["शेर","बाघ","हाथी","घोड़ा","बंदर","खरगोश","तोता","मोर","मछली","ऊँट","भालू","हिरण","गाय","कछुआ","गिलहरी","तितली","चिड़िया","लोमड़ी","कंगारू","जिराफ़","पेंगुइन","मगरमच्छ","उल्लू","बिल्ली","कुत्ता","भेड़िया","चीता","गधा","बकरी"],
+  colors: ["लाल","नीला","हरा","पीला","नारंगी","बैंगनी","गुलाबी","भूरा","काला","सफ़ेद","सुनहरा","चाँदी","गोला","चौकोर","तिकोना","तारा","दिल","इंद्रधनुष"],
+  veggies: ["आलू","टमाटर","प्याज़","गाजर","पालक","गोभी","खीरा","कद्दू","मूली","मटर","मक्का","लहसुन","अदरक","चुकंदर","बैंगन","भिंडी","शलगम","मशरूम","करेला","लौकी","परवल"],
+  fun: ["दीपक","रहस्य","ख़ज़ाना","ज्वालामुखी","पहेली","जुगनू","धूमकेतु","घाटी","चट्टान","जादूगर","किला","बादल","तूफ़ान","मैदान","महल","सितारा","दूरबीन","यात्रा","उत्सव","पतंग","झरना"]
+});
+BANK.hi.words = BANK.hi.words.concat(["बगीचा","मुस्कान","चाँदनी","सागर","पर्वत","संगीत","विज्ञान","दोस्ती","त्योहार","परिंदा","खिलौना","कहानी"]);
+
+/* ---------- Keyboard map (QWERTY): finger index + row ---------- */
+const FINGER = {};
+[['Backquote','Digit1','KeyQ','KeyA','KeyZ'], ['Digit2','KeyW','KeyS','KeyX'], ['Digit3','KeyE','KeyD','KeyC'],
+ ['Digit4','Digit5','KeyR','KeyT','KeyF','KeyG','KeyV','KeyB'], ['Space'],
+ ['Digit6','Digit7','KeyY','KeyU','KeyH','KeyJ','KeyN','KeyM'], ['Digit8','KeyI','KeyK','Comma'], ['Digit9','KeyO','KeyL','Period'],
+ ['Digit0','Minus','Equal','KeyP','BracketLeft','BracketRight','Semicolon','Quote','Slash','Backslash']
+].forEach((codes, i) => codes.forEach(c => FINGER[c] = i));
+function rowOf(code) {
+  if (/^Digit/.test(code) || ['Minus','Equal','Backquote'].includes(code)) return 'number';
+  if ('QWERTYUIOP'.split('').some(k => code === 'Key' + k) || ['BracketLeft','BracketRight'].includes(code)) return 'top';
+  if ('ASDFGHJKL'.split('').some(k => code === 'Key' + k) || ['Semicolon','Quote'].includes(code)) return 'home';
+  if ('ZXCVBNM'.split('').some(k => code === 'Key' + k) || ['Comma','Period','Slash'].includes(code)) return 'bottom';
+  return null;
+}
+
+/* ---------- App settings ---------- */
+const S = { lang: 'en', name: 'Sonu', theme: 'dark', size: 100, track: 'home', duration: 60, custom: '' };
+const t = (k, ...a) => { const v = (UI[S.lang] || UI.en)[k]; return typeof v === 'function' ? v(...a) : v; };
+const symName = ch => (UI[S.lang].sym[ch]) || ch;
+
+/* =====================================================================
+   AUDIO ENGINE — everything synthesized with the Web Audio API
+   ===================================================================== */
+const A = {
+  ctx: null, sound: true, voice: true, sr: true, robot: false, vol: 0.8, rate: 1, noise: null, ks: {}, lastNo: 0, vcache: {},
+  /* Design notes: every sound lives in ONE musical key (C major pentatonic) so nothing clashes; all share the
+     same generated room reverb so they feel like one space instead of isolated beeps; attacks are never
+     instant and highs are low-passed so nothing is shrill; a soft compressor prevents spikes. */
+  init() {
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      this.ctx = new C();
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -18; this.comp.knee.value = 24; this.comp.ratio.value = 3; this.comp.attack.value = 0.005; this.comp.release.value = 0.2;
+      this.master = this.ctx.createGain(); this.master.gain.value = this.vol;
+      this.master.connect(this.comp); this.comp.connect(this.ctx.destination);
+      this.verb = this.ctx.createConvolver(); this.verb.buffer = this.makeIR(1.7, 3.2);
+      this.wet = this.ctx.createGain(); this.wet.gain.value = 0.5; this.verb.connect(this.wet); this.wet.connect(this.master);
+      this.bgmBus = this.ctx.createGain(); this.bgmBus.gain.value = 0; this.bgmBus.connect(this.master);
+      const bs = this.ctx.createGain(); bs.gain.value = 0.4; this.bgmBus.connect(bs); bs.connect(this.verb);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return true;
+  },
+  setVol(v) { this.vol = v; if (this.master) this.master.gain.value = v; },
+  makeIR(sec, decay) {
+    const sr = this.ctx.sampleRate, n = Math.floor(sr * sec), b = this.ctx.createBuffer(2, n, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let p = 0; for (let i = 0; i < n; i++) { p = p * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = p * Math.pow(1 - i / n, decay); } }
+    return b;
+  },
+  route(node, send) { node.connect(this.master); if (send) { const g = this.ctx.createGain(); g.gain.value = send; node.connect(g); g.connect(this.verb); } },
+  noiseBuf() {
+    if (!this.noise) { const n = Math.floor(this.ctx.sampleRate * 0.15), b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.noise = b; }
+    return this.noise;
+  },
+  // Kalimba/marimba-like bell: sine + inharmonic partials, instant-soft attack, exponential decay
+  mallet(freq, start, vol, dur = 1.1, send = 0.35) {
+    const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
+    [[1, 1], [4, 0.22], [9.2, 0.07]].forEach(([m, a], i) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = freq * m;
+      og.gain.setValueAtTime(a, start); og.gain.exponentialRampToValueAtTime(0.0001, start + dur / (1 + i * 1.8));
+      o.connect(og); og.connect(g); o.start(start); o.stop(start + dur + 0.05);
+    });
+    g.gain.setValueAtTime(0.0001, start); g.gain.linearRampToValueAtTime(vol, start + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    g.connect(lp); this.route(lp, send);
+  },
+  // Warm pad: two detuned triangles, slow swell through a low-pass that opens
+  pad(freq, start, dur, vol) {
+    const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(600, start); lp.frequency.linearRampToValueAtTime(1800, start + dur * 0.5);
+    [-5, 5].forEach(det => { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = freq; o.detune.value = det; o.connect(g); o.start(start); o.stop(start + dur + 0.1); });
+    g.gain.setValueAtTime(0.0001, start); g.gain.linearRampToValueAtTime(vol, start + dur * 0.3); g.gain.linearRampToValueAtTime(0.0001, start + dur);
+    g.connect(lp); this.route(lp, 0.5);
+  },
+  // Soft wooden "thock": filtered noise tick + tiny pitch-dropped body, slightly different every time
+  click() {
+    if (!this.sound || !this.init()) return;
+    const c = this.ctx, t0 = c.currentTime;
+    const src = c.createBufferSource(); src.buffer = this.noiseBuf(); src.playbackRate.value = 0.8 + Math.random() * 0.4;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 500; bp.Q.value = 0.8;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.03);
+    src.connect(bp); bp.connect(lp); lp.connect(g); this.route(g, 0.12); src.start(t0, 0, 0.05);
+    const o = c.createOscillator(), g2 = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(65, t0 + 0.05);
+    g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(0.045, t0 + 0.004); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+    o.connect(g2); this.route(g2, 0.08); o.start(t0); o.stop(t0 + 0.07);
+  },
+  // Karplus-Strong plucked string (kept as a quiet, warm layer under the chime)
+  ksBuf(freq) {
+    if (this.ks[freq]) return this.ks[freq];
+    const sr = this.ctx.sampleRate, n = Math.floor(sr * 1.4), p = Math.max(2, Math.round(sr / freq)), b = this.ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (let i = 0; i < p; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = p; i < n; i++) d[i] = 0.5 * (d[i - p] + d[i - p + 1]) * 0.9965;
+    return (this.ks[freq] = b);
+  },
+  pluck(freq, delay, vol) {
+    const c = this.ctx, s = c.createBufferSource(); s.buffer = this.ksBuf(freq);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; const g = c.createGain(); g.gain.value = vol;
+    s.connect(lp); lp.connect(g); this.route(g, 0.25); s.start(c.currentTime + delay);
+  },
+  // Correct: dual guitar-pluck + bell chime; the note climbs the pentatonic scale as the streak grows
+  correct(streak) {
+    if (!this.sound || !this.init()) return;
+    const sc = [523.25, 587.33, 659.25, 783.99, 880], i = Math.max(0, (streak || 1) - 1);
+    const f = sc[i % 5] * (Math.floor(i / 5) % 2 ? 2 : 1), t0 = this.ctx.currentTime;
+    this.mallet(f, t0, 0.18); this.mallet(f * 1.5, t0 + 0.07, 0.12);
+    this.pluck(f / 2, 0, 0.09); this.pluck(f * 0.75, 0.07, 0.07);
+  },
+  // Gentle expressive "Oh no!": formant-filtered voice, low-passed and reverberated so it is never harsh
+  ohNo() {
+    if (!this.sound || !this.init()) return;
+    const n = performance.now(); if (n - this.lastNo < 450) return; this.lastNo = n;
+    const c = this.ctx, t0 = c.currentTime;
+    const src = c.createOscillator(); src.type = 'sawtooth';
+    src.frequency.setValueAtTime(380, t0); src.frequency.linearRampToValueAtTime(410, t0 + 0.07);
+    src.frequency.linearRampToValueAtTime(300, t0 + 0.26); src.frequency.linearRampToValueAtTime(315, t0 + 0.34); src.frequency.linearRampToValueAtTime(215, t0 + 0.62);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.5; lg.gain.value = 8; lfo.connect(lg); lg.connect(src.frequency);
+    const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.Q.value = 5; f2.Q.value = 6;
+    f1.frequency.setValueAtTime(570, t0); f1.frequency.linearRampToValueAtTime(570, t0 + 0.2); f1.frequency.linearRampToValueAtTime(280, t0 + 0.28); f1.frequency.linearRampToValueAtTime(480, t0 + 0.4);
+    f2.frequency.setValueAtTime(840, t0); f2.frequency.linearRampToValueAtTime(900, t0 + 0.2); f2.frequency.linearRampToValueAtTime(1200, t0 + 0.28); f2.frequency.linearRampToValueAtTime(860, t0 + 0.4);
+    const g1 = c.createGain(), g2 = c.createGain(), out = c.createGain(), soft = c.createBiquadFilter(); g1.gain.value = 1; g2.gain.value = 0.5; soft.type = 'lowpass'; soft.frequency.value = 2000;
+    out.gain.setValueAtTime(0.0001, t0); out.gain.linearRampToValueAtTime(0.3, t0 + 0.06); out.gain.setValueAtTime(0.3, t0 + 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.68);
+    src.connect(f1); src.connect(f2); f1.connect(g1); f2.connect(g2); g1.connect(out); g2.connect(out); out.connect(soft); this.route(soft, 0.3);
+    src.start(t0); lfo.start(t0); src.stop(t0 + 0.72); lfo.stop(t0 + 0.72);
+  },
+  // ~4 s celebration: C - Am - F - G - C pads + bell arpeggios + final sparkle, all in the shared reverb
+  fanfare() {
+    if (!this.sound || !this.init()) return;
+    const t0 = this.ctx.currentTime + 0.05;
+    const prog = [[0, [261.63, 329.63, 392], 1.1], [0.75, [220, 261.63, 329.63], 1.1], [1.5, [174.61, 220, 261.63], 1.1], [2.2, [196, 246.94, 293.66], 1.1], [2.9, [261.63, 329.63, 392, 587.33], 1.7]];
+    prog.forEach(([st, notes, dur]) => {
+      notes.forEach(f => this.pad(f, t0 + st, dur, 0.06));
+      this.pad(notes[0] / 2, t0 + st, dur, 0.09);
+      notes.slice(0, 3).forEach((f, k) => this.mallet(f * 2, t0 + st + 0.05 + k * 0.1, 0.1, 1.2, 0.45));
+    });
+    [1046.5, 1318.5, 1568, 2093].forEach((f, k) => this.mallet(f, t0 + 2.9 + k * 0.09, 0.07, 1.6, 0.6));
+  },
+  levelUp() { if (!this.sound || !this.init()) return; const t0 = this.ctx.currentTime; [523.25, 587.33, 659.25, 783.99, 1046.5].forEach((f, i) => this.mallet(f, t0 + i * 0.08, 0.13, 0.9)); },
+  startChime() { if (!this.sound || !this.init()) return; const t0 = this.ctx.currentTime; [523.25, 659.25, 783.99].forEach((f, i) => this.mallet(f, t0 + i * 0.1, 0.12, 1.0, 0.45)); },
+  // Robotic voice synthesized from scratch: vowel-like formant blips + noise bursts (soft, reverberated)
+  robotSpeak(text) {
+    if (!this.init()) return;
+    const FORM = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870]]; let tt = this.ctx.currentTime + 0.05;
+    Array.from(text).slice(0, 16).forEach(ch => {
+      const code = ch.codePointAt(0), vi = 'aeiou'.indexOf(ch.toLowerCase()), g = this.ctx.createGain();
+      if (vi >= 0 || code > 0x900) {
+        const [fa, fb] = FORM[vi >= 0 ? vi : code % 5], o = this.ctx.createOscillator(); o.type = 'square'; o.frequency.value = 110 + (code % 9) * 16;
+        const b1 = this.ctx.createBiquadFilter(), b2 = this.ctx.createBiquadFilter(); b1.type = b2.type = 'bandpass'; b1.frequency.value = fa; b2.frequency.value = fb; b1.Q.value = b2.Q.value = 8;
+        g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(0.16, tt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.15);
+        o.connect(b1); o.connect(b2); b1.connect(g); b2.connect(g); o.start(tt); o.stop(tt + 0.17);
+      } else {
+        const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf(); const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200 + (code % 10) * 200; bp.Q.value = 2;
+        g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(0.12, tt + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.08);
+        s.connect(bp); bp.connect(g); s.start(tt, 0, 0.1);
+      }
+      this.route(g, 0.2); tt += 0.17;
+    });
+  },
+  // Speech (browser TTS): prefers natural/neural voices, honours the speed setting
+  pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const pre = S.lang === 'hi' ? 'hi' : 'en', vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(pre));
+    return vs.find(v => /natural|neural|online/i.test(v.name)) || vs.find(v => v.localService) || vs[0] || null;
+  },
+  utter(text, rate) {
+    const u = new SpeechSynthesisUtterance(text); u.lang = S.lang === 'hi' ? 'hi-IN' : 'en-US'; u.rate = rate;
+    u.pitch = 1.2; const v = (typeof Voice !== 'undefined' && Voice.pick('aria')) || this.pickVoice(); if (v) u.voice = v; return u;
+  },
+  speak(text) {
+    if (!this.voice || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel(); speechSynthesis.speak(this.utter(text, this.rate));
+  },
+  spell(text) {
+    if (this.robot) { this.robotSpeak(text); return; }
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel(); speechSynthesis.speak(this.utter(t('spellIs') + ': ' + graphemes(text).map(symName).join(', '), this.rate * 0.82));
+  }
+};
+
+/* =====================================================================
+   UI helpers
+   ===================================================================== */
+const live = $('srLive');
+let altAnn = false;
+// Two live regions (assertive for targets/errors, polite for status). A toggling no-break space makes
+// screen readers re-announce identical text (e.g. the same word twice in a row).
+function announce(msg, polite) {
+  if (!A.sr) return; const el = polite ? $('srPolite') : live; el.textContent = ''; altAnn = !altAnn;
+  setTimeout(() => el.textContent = msg + (altAnn ? '' : '\u00A0'), 40);
+}
+function fmt(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+
+function applyLang(lang) {
+  S.lang = lang; const T = UI[lang];
+  document.documentElement.lang = lang; live.lang = lang; $('srPolite').lang = lang; $('targetSR').lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = T[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = T[el.dataset.i18nPh]);
+  document.querySelectorAll('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', T[el.dataset.i18nLabel]));
+  $('guideList').innerHTML = T.guideItems.map(i => `<div>• ${i}</div>`).join('');
+  refreshToggles(); if (G.rankIdx !== undefined) updateRank(true);
+  setGroup('lang', lang); applyFx(); syncAudioUI();
+}
+function refreshToggles() {
+  $('btnVoice').textContent = '🗣️ ' + t('voice') + ': ' + (A.voice ? t('on') : t('off')); $('btnVoice').setAttribute('aria-pressed', A.voice);
+  $('btnSound').textContent = '🔊 ' + t('sound') + ': ' + (A.sound ? t('on') : t('off')); $('btnSound').setAttribute('aria-pressed', A.sound);
+}
+function setGroup(type, val) {
+  document.querySelectorAll(`[data-type="${type}"]`).forEach(b => { const on = b.dataset.val === String(val); b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
+}
+function applyTheme() { document.documentElement.dataset.theme = S.theme; document.documentElement.style.fontSize = S.size + '%'; }
+function persist() {
+  store.set('tsx.profile', { name: S.name, lang: S.lang, theme: S.theme, size: S.size, sound: A.sound, voice: A.voice, sr: A.sr, robot: A.robot, track: S.track, duration: S.duration, fx: FX.on, kb: FX.kb, vol: A.vol, rate: A.rate, music: A.music, musicLvl: A.musicLvl, sudden: S.sudden, pace: S.pace });
+}
+function showStep(id) {
+  classicStep = id === 'step-game' ? 'step-track' : id;
+  document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+  const el = $(id); el.classList.add('active');
+  if (id === 'step-game') $('gameInput').focus();
+  else { const h = el.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); } }
+}
+let lastFocus = null;
+function openModal(id) {
+  lastFocus = document.activeElement; $(id).classList.add('open');
+  $('hdr').inert = true; $('main').inert = true; // background becomes unreachable for every screen reader
+  const h = $(id).querySelector('h2'); h.tabIndex = -1; h.focus();
+}
+function closeModal(id) { $(id).classList.remove('open'); if (!openModalEl()) { $('hdr').inert = false; $('main').inert = false; } if (lastFocus && lastFocus.focus) lastFocus.focus(); if (id === 'resultModal') showStep('step-track'); if (id === 'arEndModal') arcadeMenu(); }
+function openModalEl() { return document.querySelector('.modal-overlay.open'); }
+
+/* =====================================================================
+   GAME ENGINE
+   ===================================================================== */
+const RANKS = [{ xp: 0, icon: '🐢', k: 'rank1' }, { xp: 150, icon: '🐆', k: 'rank2' }, { xp: 300, icon: '🚀', k: 'rank3' }, { xp: 600, icon: '👑', k: 'rank4' }];
+const inp = $('gameInput');
+let G = {};
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pool() {
+  if (S.track === 'custom') { const w = S.custom.split(/\s+/).filter(Boolean); if (w.length) return w; }
+  const b = BANK[S.lang];
+  if (S.track === 'surprise') return [].concat(b.words, b.fruits, b.animals, b.colors, b.veggies, b.fun);
+  return b[S.track] || b.words;
+}
+// Shuffle-bag: no repeats until the whole pool is used, and words seen in earlier
+// sessions (remembered on this device) are skipped first, so every run feels fresh.
+function nextItem() {
+  if (!G.bag.length) {
+    const p = pool(), persist = S.track !== 'custom', key = 'tsx.seen.' + S.lang + '.' + S.track;
+    let seen = persist ? store.get(key, []) : [], fresh = p.filter(w => !seen.includes(w));
+    if (fresh.length < Math.min(6, p.length)) { seen = []; fresh = p.slice(); }
+    G.bag = shuffle(fresh); G.seen = seen; G.seenKey = persist ? key : '';
+  }
+  const w = G.bag.pop(); G.seen.push(w);
+  if (G.seenKey) store.set(G.seenKey, G.seen.slice(-300));
+  return w;
+}
+function refill() { const want = G.wordMode ? 8 : 3; while (G.queue.length < want) G.queue.push(nextItem()); }
+function updateLive(typed) {
+  const el = G.activeEl; if (!el) return; el.textContent = '';
+  G.chars.forEach((c, i) => {
+    const s = document.createElement('span'); s.className = 'ch' + (i < typed.length ? (typed[i] === c ? ' ok' : ' bad') : ''); s.textContent = c; el.appendChild(s);
+  });
+  updateKb(typed);
+}
+function renderStream() {
+  const box = $('stream'); box.textContent = ''; box.classList.toggle('sent', !G.wordMode);
+  G.queue.forEach((w, i) => {
+    const sp = document.createElement('span'); sp.className = 'stream-item' + (i === 0 ? ' active-target' : '');
+    if (i === 0) G.activeEl = sp; else sp.textContent = w; box.appendChild(sp);
+  });
+  G.cur = G.queue[0]; G.chars = Array.from(G.cur); updateLive([]);
+  $('targetSR').textContent = t('typeThis') + ': ' + G.cur; announce(G.cur); A.speak(G.cur);
+}
+function advance() {
+  G.queue.shift(); refill(); G.failCount = 0; G.prevLen = 0;
+  inp.value = ''; inp.classList.remove('error'); $('hintBox').textContent = ''; renderStream();
+}
+function initSession() {
+  clearInterval(G.timer);
+  G = { queue: [], bag: [], seen: [], seenKey: '', failCount: 0, streak: 0, bestStreak: 0, xp: 0, keys: 0, okKeys: 0, okChars: 0, okWords: 0, weak: {}, prevLen: 0,
+        running: false, ended: false, t0: 0, frozen: 0, lastLeft: -1, rankIdx: 0, wordMode: S.track !== 'sentences' };
+  $('dispPlayer').textContent = S.name; $('suddenTag').hidden = !S.sudden;
+  $('valTime').textContent = S.duration ? fmt(S.duration) : '∞'; $('valWpm').textContent = '0'; $('valAcc').textContent = '100%';
+  $('valStreak').textContent = '0'; $('valXp').textContent = '0';
+  inp.value = ''; inp.disabled = false; inp.classList.remove('error'); $('hintBox').textContent = '';
+  updateRank(true); refill(); renderStream(); inp.focus();
+}
+function elapsed() { return G.running ? (performance.now() - G.t0) / 1000 : G.frozen; }
+function startTimer() { G.running = true; G.t0 = performance.now(); G.timer = setInterval(tick, 250); }
+function tick() {
+  const el = elapsed();
+  if (S.duration) {
+    const left = Math.max(0, Math.ceil(S.duration - el));
+    if (left !== G.lastLeft) { G.lastLeft = left; $('valTime').textContent = fmt(left); if (left === 10 || (left === 30 && S.duration > 60)) announce(t('secLeft', left), true); }
+    if (el >= S.duration) { endSession(); return; }
+  } else $('valTime').textContent = fmt(Math.floor(el));
+  updateStats();
+}
+function updateStats() {
+  const mins = Math.max(elapsed(), 3) / 60;
+  $('valWpm').textContent = Math.round(G.okChars / 5 / mins);
+  $('valAcc').textContent = (G.keys ? Math.round(G.okKeys / G.keys * 100) : 100) + '%';
+}
+function updateRank(silent) {
+  let idx = 0; RANKS.forEach((r, i) => { if (G.xp >= r.xp) idx = i; });
+  const cur = RANKS[idx], nxt = RANKS[idx + 1];
+  const perc = nxt ? Math.round((G.xp - cur.xp) / (nxt.xp - cur.xp) * 100) : 100;
+  $('avIcon').textContent = cur.icon; $('dispRank').textContent = t(cur.k);
+  $('xpFill').style.width = perc + '%'; $('xpBar').setAttribute('aria-valuenow', perc);
+  if (!silent && idx > G.rankIdx) { fxClass($('avIcon'), 'fx-bounce', 700); A.levelUp(); announce(t('rankUp', t(cur.k))); }
+  G.rankIdx = idx;
+}
+function onInput(e) {
+  if (G.ended) return;
+  let val = inp.value;
+  if (G.wordMode && /^\s+/.test(val)) { val = val.replace(/^\s+/, ''); inp.value = val; }
+  if (!G.running && val.trim().length > 0) startTimer();
+  const typed = Array.from(val);
+  const submitSpace = G.wordMode && /\s$/.test(val) && val.trim().length > 0;
+  if (typed.length > G.prevLen && !e.isComposing && !submitSpace) {
+    const i = typed.length - 1, ch = typed[i], want = G.chars[i];
+    G.keys++;
+    if (ch === want) { G.okKeys++; A.click(); }
+    else { const k = want !== undefined ? want : ch; G.weak[k] = (G.weak[k] || 0) + 1; A.ohNo(); if (S.sudden) { G.suddenHit = true; endSession(); return; } }
+  }
+  G.prevLen = typed.length;
+  const cmp = G.wordMode ? Array.from(val.trimEnd()) : typed;
+  const bad = cmp.some((c, i) => c !== G.chars[i]);
+  inp.classList.toggle('error', bad); inp.setAttribute('aria-invalid', bad);
+  updateLive(cmp);
+  if (submitSpace) return submit();
+  if (!G.wordMode && val === G.cur) submit();
+}
+function submit() {
+  if (G.ended) return;
+  const val = inp.value.trim(); if (!val) return;
+  if (val === G.cur) {
+    G.okChars += G.chars.length + 1; G.okWords++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+    const combo = G.streak >= 8 ? 3 : G.streak >= 4 ? 2 : 1;
+    G.xp += (G.wordMode ? 10 : 25) * combo;
+    $('valStreak').textContent = G.streak; $('valXp').textContent = G.xp;
+    fxFloat('+' + (G.wordMode ? 10 : 25) * combo); fxClass($('stream'), 'fx-pop', 420); $('valStreak').parentElement.classList.toggle('hot', G.streak >= 4);
+    A.correct(G.streak); updateRank(); updateStats();
+    if (G.streak % 5 === 0) { A.levelUp(); announce(t('combo', G.streak), true); setTimeout(watermark, 0); }
+    advance();
+  } else {
+    if (S.sudden) { G.suddenHit = true; endSession(); return; }
+    G.failCount++; G.streak = 0; G.xp = Math.max(0, G.xp - 5);
+    $('valStreak').textContent = '0'; $('valXp').textContent = G.xp; updateRank(true);
+    A.ohNo(); fxClass(inp, 'fx-shake', 380); $('valStreak').parentElement.classList.remove('hot'); inp.value = ''; G.prevLen = 0; inp.classList.add('error'); updateLive([]);
+    if (G.failCount >= 2) {
+      A.spell(G.cur);
+      const sp = graphemes(G.cur).map(g => g === ' ' ? '␣' : g).join(' - ');
+      $('hintBox').textContent = t('hint') + ': ' + sp; announce(t('spellIs') + ': ' + graphemes(G.cur).map(symName).join(', '));
+    } else { A.speak(t('tryAgain')); announce(t('tryAgain') + ': ' + G.cur); }
+  }
+}
+function badgeOf(w, a, words) {
+  if (!words) return 'none';
+  if (w >= 50 && a >= 97) return 'platinum'; if (w >= 35 && a >= 95) return 'gold'; if (w >= 20 && a >= 90) return 'silver'; return 'bronze';
+}
+function endSession() {
+  if (G.ended) return; G.ended = true; clearInterval(G.timer);
+  let el = G.running ? elapsed() : 0; if (S.duration && el > S.duration) el = S.duration;
+  G.frozen = el; G.running = false; inp.disabled = true;
+  const wpm = Math.round(G.okChars / 5 / (Math.max(el, 1) / 60)), acc = G.keys ? Math.round(G.okKeys / G.keys * 100) : 100;
+  const badge = badgeOf(wpm, acc, G.okWords);
+  // history, personal best, daily streak
+  const hist = store.get('tsx.history', []); hist.push({ d: Date.now(), mode: 'classic', wpm, acc, xp: G.xp, track: S.track, lang: S.lang }); store.set('tsx.history', hist.slice(-30));
+  const prevBest = store.get('tsx.best', 0), newBest = wpm > prevBest && wpm > 0; if (newBest) store.set('tsx.best', wpm);
+  const today = new Date().toISOString().slice(0, 10), day = store.get('tsx.day', { last: '', n: 0 });
+  if (day.last !== today) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); day.n = day.last === y ? day.n + 1 : 1; day.last = today; store.set('tsx.day', day); }
+  // weak keys
+  const weak = Object.entries(G.weak).sort((a, b) => b[1] - a[1]).slice(0, 5); store.set('tsx.lastWeak', weak); $('btnPracticeWeak').hidden = !weak.length;
+  $('resWeak').innerHTML = ''; 
+  if (weak.length) weak.forEach(([k, n]) => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = (k === ' ' ? '␣' : k) + ' × ' + n; c.setAttribute('aria-label', symName(k) + ', ' + n); $('resWeak').appendChild(c); });
+  else $('resWeak').textContent = t('noWeak');
+  let summary = t('summary', S.name, wpm, acc, G.xp); if (G.suddenHit) summary += ' — ' + t('suddenOver');
+  $('resSummary').textContent = summary; $('resBadge').textContent = t('badge')[badge];
+  $('resWpm').textContent = wpm; $('resAcc').textContent = acc + '%'; $('resXp').textContent = G.xp; $('resStreak').textContent = G.bestStreak;
+  $('resMeta1').textContent = newBest ? t('newBest') : t('bestWpm', Math.max(prevBest, wpm)); $('resMeta2').textContent = t('dayStreak', day.n);
+  LAST = { player: S.name, mode: t('modeClassic'), wpm, acc, score: G.xp, badge: t('badge')[badge] }; renderTrend($('resTrend'));
+  openModal('resultModal'); A.fanfare(); confetti();
+  announce(summary + '. ' + t('badge')[badge] + (newBest ? '. ' + t('newBest') : ''));
+  setTimeout(() => { if ($('resultModal').classList.contains('open')) A.speak(summary); }, 4400);
+}
+
+/* =====================================================================
+   KEYBOARD: global shortcuts + key inspector
+   ===================================================================== */
+let inspect = false;
+function describeKey(e) {
+  const c = e.code; let name;
+  if (/^Key[A-Z]$/.test(c)) name = c.slice(3); else if (/^Digit\d$/.test(c)) name = c.slice(5);
+  else name = e.key === ' ' ? symName(' ') : (e.key.length === 1 ? symName(e.key) : e.key);
+  const f = FINGER[c], r = rowOf(c), parts = [name];
+  if (f !== undefined) parts.push(t('fingers')[f]); if (r) parts.push(t('rows')[r]);
+  return parts.join('. ');
+}
+document.addEventListener('keydown', e => {
+  A.init();
+  const guide = $('guideModal').classList.contains('open');
+  if (e.key === 'F1') { e.preventDefault(); guide ? closeModal('guideModal') : (!openModalEl() && openModal('guideModal')); return; }
+  if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); if ($('bioModal').classList.contains('open')) closeModal('bioModal'); else if (!openModalEl() && !$('tabbar').hidden) openBio(); return; }
+  const modal = openModalEl();
+  if (modal) {
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(modal.id); }
+    else if (e.key === 'Tab') {
+      const f = [...modal.querySelectorAll('button')], first = f[0], last = f[f.length - 1], h = modal.querySelector('h2');
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === h)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    return;
+  }
+  if (TAB === 'arcade') { arcadeKeys(e); return; }
+  if (!$('step-game').classList.contains('active') || G.ended) return;
+  if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); doRepeat(false); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); doSpell(false); return; }
+  if (e.key === 'F2') { e.preventDefault(); toggleInspect(); return; }
+  if (e.key === 'F8') { e.preventDefault(); readStatus(); return; }
+  if (e.key === 'F3') { e.preventDefault(); toggleVoice(); return; }
+  if (e.key === 'F4') { e.preventDefault(); toggleSound(); return; }
+  if (document.activeElement !== inp) return;
+  if (inspect) { e.preventDefault(); const d = describeKey(e); A.click(); announce(d); A.speak(d); return; }
+  if (e.key === 'Escape') { e.preventDefault(); advance(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); submit(); }
+});
+function toggleVoice() { A.voice = !A.voice; if (!A.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); refreshToggles(); announce(t('voiceMsg', A.voice), true); persist(); }
+function toggleSound() { A.sound = !A.sound; refreshToggles(); announce(t('soundMsg', A.sound), true); persist(); }
+
+/* =====================================================================
+   WIZARD wiring
+   ===================================================================== */
+function tryAdmin() {
+  const k = $('adminKey').value.trim().toLowerCase();
+  if (['sonu kumar', 'sonu', 'admin'].includes(k)) {
+    $('adminErr').style.display = 'none'; if ($('chkRemember').checked) store.set('tsx.unlocked', true);
+    $('tabbar').hidden = false; A.init(); A.startChime(); showStep('step-profile');
+  } else { $('adminErr').style.display = 'block'; A.ohNo(); announce(t('adminErr')); $('adminKey').focus(); }
+}
+$('btnAdminNext').addEventListener('click', tryAdmin);
+$('adminKey').addEventListener('keydown', e => { if (e.key === 'Enter') tryAdmin(); });
+$('btnProfileBack').addEventListener('click', () => showStep('step-admin'));
+$('btnTrackBack').addEventListener('click', () => showStep('step-profile'));
+
+function group(type, cb) { document.querySelectorAll(`[data-type="${type}"]`).forEach(b => b.addEventListener('click', () => { setGroup(type, b.dataset.val); cb(b.dataset.val); })); }
+group('lang', v => { applyLang(v); persist(); });
+group('theme', v => { S.theme = v; applyTheme(); persist(); });
+group('track', v => { S.track = v; $('customGroup').style.display = v === 'custom' ? 'block' : 'none'; });
+group('time', v => { S.duration = parseInt(v, 10); });
+$('sizeRange').addEventListener('input', e => { S.size = parseInt(e.target.value, 10); applyTheme(); });
+
+function profileDone() {
+  S.name = $('playerName').value.trim() || 'Player';
+  A.sound = $('chkSound').checked; A.voice = $('chkVoice').checked; A.sr = $('chkSR').checked; A.robot = $('chkRobot').checked; FX.on = $('chkFx').checked; FX.kb = $('chkKb').checked; applyFx();
+  refreshToggles(); persist(); showStep('step-track');
+}
+$('btnProfileNext').addEventListener('click', profileDone);
+$('playerName').addEventListener('keydown', e => { if (e.key === 'Enter') profileDone(); });
+
+$('btnStart').addEventListener('click', () => {
+  S.custom = $('customInput').value; S.sudden = $('chkSudden').checked;
+  if (S.track === 'custom' && !S.custom.trim()) { $('customErr').style.display = 'block'; announce(t('customEmpty')); $('customInput').focus(); return; }
+  $('customErr').style.display = 'none'; persist();
+  A.init(); A.startChime(); showStep('step-game'); initSession();
+});
+$('btnRestart').addEventListener('click', initSession);
+$('btnFinish').addEventListener('click', endSession);
+$('btnVoice').addEventListener('click', () => { toggleVoice(); inp.focus(); });
+$('btnSound').addEventListener('click', () => { toggleSound(); inp.focus(); });
+$('btnGuide').addEventListener('click', () => openModal('guideModal'));
+$('btnGuideClose').addEventListener('click', () => closeModal('guideModal'));
+$('btnResultClose').addEventListener('click', () => closeModal('resultModal'));
+inp.addEventListener('input', onInput);
+
+/* =====================================================================
+   VISUAL EFFECTS, ON-SCREEN KEYBOARD, ASSIST ACTIONS
+   (all purely visual parts are aria-hidden; every action also has a button + shortcut)
+   ===================================================================== */
+const FX = { on: true, kb: true };
+function applyFx() { document.documentElement.classList.toggle('no-fx', !FX.on); $('kb').classList.toggle('hidden', !FX.kb || S.lang === 'hi'); }
+function fxClass(el, cls, ms) { if (!FX.on) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+function fxFloat(text) { if (!FX.on) return; const d = document.createElement('div'); d.className = 'fx-float'; d.textContent = text; $('fxLayer').appendChild(d); setTimeout(() => d.remove(), 900); }
+function confetti() {
+  if (!FX.on) return; const cv = $('confetti'), cx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#facc15', '#38bdf8', '#4ade80', '#f472b6', '#fb923c', '#a78bfa'], t0 = performance.now();
+  const P = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, r: 3 + Math.random() * 4, c: cols[Math.random() * 6 | 0], a: Math.random() * 6, va: (Math.random() - .5) * .2 }));
+  (function frame(now) {
+    const e = now - t0; cx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += p.va; cx.save(); cx.globalAlpha = Math.max(0, 1 - e / 4200); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); });
+    if (e < 4200) requestAnimationFrame(frame); else cx.clearRect(0, 0, cv.width, cv.height);
+  })(t0);
+}
+// On-screen keyboard: shows the next key, coloured by the finger that should press it
+const KB_ROWS = [["`1234567890-=", [0,0,1,2,3,3,5,5,6,7,8,8,8]], ["qwertyuiop[]\\", [0,1,2,3,3,5,5,6,7,8,8,8,8]], ["asdfghjkl;'", [0,1,2,3,3,5,5,6,7,8,8]], ["zxcvbnm,./", [0,1,2,3,3,5,5,6,7,8]]];
+const SHIFTED = { '~': '`', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0', '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
+const HUES = [340, 25, 50, 130, 200, 180, 260, 290, 320], KBEL = {};
+function buildKb() {
+  const kb = $('kb'); kb.textContent = '';
+  const mk = (label, f, cls, id) => { const d = document.createElement('div'); d.className = 'k ' + cls; d.textContent = label; d.style.setProperty('--h', HUES[f]); d.dataset.f = f; KBEL[id] = d; return d; };
+  KB_ROWS.forEach(([keys, fs], ri) => {
+    const row = document.createElement('div'); row.className = 'kb-row';
+    if (ri === 3) row.appendChild(mk('⇧', 0, 'wide', 'shiftL'));
+    [...keys].forEach((ch, i) => row.appendChild(mk(ch, fs[i], '', ch)));
+    if (ri === 0) row.appendChild(mk('⌫', 8, 'wide', 'bksp'));
+    if (ri === 3) row.appendChild(mk('⇧', 8, 'wide', 'shiftR'));
+    kb.appendChild(row);
+  });
+  const sp = document.createElement('div'); sp.className = 'kb-row'; sp.appendChild(mk('␣', 4, 'space', ' ')); kb.appendChild(sp);
+}
+function updateKb(typed) {
+  if (!FX.kb || S.lang === 'hi' || !G.chars) return;
+  Object.values(KBEL).forEach(e => e.classList.remove('next')); if (G.ended) return;
+  let id = null, shift = false;
+  if (typed.findIndex((c, i) => c !== G.chars[i]) >= 0) id = 'bksp';
+  else {
+    let ch = G.chars[typed.length]; if (ch === undefined) ch = G.wordMode ? ' ' : null;
+    if (ch) { if (ch >= 'A' && ch <= 'Z') { shift = true; ch = ch.toLowerCase(); } else if (SHIFTED[ch]) { shift = true; ch = SHIFTED[ch]; } id = ch; }
+  }
+  const el = KBEL[id]; if (!el) return; el.classList.add('next');
+  if (shift) { const sh = KBEL[+el.dataset.f >= 5 ? 'shiftL' : 'shiftR']; if (sh) sh.classList.add('next'); }
+}
+// Assist actions (shortcut + button, so touch screen readers like TalkBack/VoiceOver can use them too)
+function doRepeat(refocus) { if (!G.cur) return; A.speak(G.cur); if (refocus) { inp.focus(); setTimeout(() => announce(G.cur), 120); } else announce(G.cur); }
+function doSpell(refocus) {
+  if (!G.cur) return; A.spell(G.cur); $('hintBox').textContent = t('hint') + ': ' + graphemes(G.cur).join(' - ');
+  const m = t('spellIs') + ': ' + graphemes(G.cur).map(symName).join(', '); if (refocus) { inp.focus(); setTimeout(() => announce(m), 120); } else announce(m);
+}
+function toggleInspect() { inspect = !inspect; inp.classList.toggle('inspecting', inspect); const m = t(inspect ? 'inspectOn' : 'inspectOff'); inp.focus(); setTimeout(() => announce(m), 120); A.speak(m); }
+function readStatus() {
+  if (!G.chars) return; const el = elapsed(), tm = S.duration ? fmt(Math.max(0, Math.ceil(S.duration - el))) : fmt(Math.floor(el));
+  const m = t('status', tm, $('valWpm').textContent, $('valAcc').textContent, G.streak, G.xp); announce(m); A.speak(m);
+}
+$('btnRepeat').addEventListener('click', () => doRepeat(true));
+$('btnSpell').addEventListener('click', () => doSpell(true));
+$('btnSkip').addEventListener('click', () => { if (G.ended) return; advance(); inp.focus(); });
+$('btnStatus').addEventListener('click', readStatus);
+$('btnInspect').addEventListener('click', toggleInspect);
+$('btnPresetSR').addEventListener('click', () => {
+  $('chkSR').checked = true; $('chkVoice').checked = false; $('chkSound').checked = true; $('chkRobot').checked = false;
+  A.sr = true; A.voice = false; refreshToggles(); persist(); announce(t('presetDone'));
+});
+$('volRange').addEventListener('input', e => { const v = +e.target.value; A.setVol(v / 100); e.target.setAttribute('aria-valuetext', v + '%'); });
+$('volRange').addEventListener('change', () => { A.sound = true; A.correct(1); persist(); });
+$('rateRange').addEventListener('input', e => { A.rate = parseFloat(e.target.value); e.target.setAttribute('aria-valuetext', A.rate + 'x'); });
+$('rateRange').addEventListener('change', () => { const v = A.voice; A.voice = true; A.speak(t('typeThis')); A.voice = v; persist(); });
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+
+/* =====================================================================
+   CHARACTER VOICES, BITE/GHOST SOUNDS, AMBIENT MUSIC WITH AUTOMATIC DUCKING
+   Note: browser TTS speaks the actual words (Aria = high/bright voice, Leo = low voice);
+   the non-verbal character sounds (gasp, cheer, ghost laugh, growl, bite) are synthesized here.
+   ===================================================================== */
+const BGM = [
+  [[110,164.81,261.63,329.63],[87.31,130.81,220,261.63],[98,146.83,246.94,293.66],[110,164.81,261.63,329.63]],
+  [[73.42,110,174.61,220],[58.27,87.31,146.83,174.61],[65.41,98,164.81,196],[73.42,110,174.61,220]],
+  [[130.81,196,246.94,329.63],[146.83,220,277.18,369.99],[110,164.81,220,277.18],[130.81,196,246.94,329.63]],
+  [[82.41,123.47,164.81,246.94],[87.31,130.81,174.61,261.63],[82.41,123.47,164.81,246.94],[92.5,138.59,185,277.18]]
+];
+Object.assign(A, {
+  music: true, musicLvl: 50, duckN: 0, theme: 0, bgmTimer: null, nT: 0, stp: 0, bgmOn: false,
+  bgmNormal() { return 0.04 * (this.musicLvl / 50); },
+  bgmSet(v, tc) { if (!this.bgmBus) return; const g = this.bgmBus.gain, t0 = this.ctx.currentTime; g.cancelScheduledValues(t0); g.setTargetAtTime(v, t0, tc); },
+  // Smart ducking: music drops to 20% (0.04 -> 0.008) while any character speaks or bites, then swells back
+  duck() { if (!this.init()) return; this.duckN++; this.bgmSet(this.bgmNormal() * 0.2, 0.12); },
+  unduck() { this.duckN = Math.max(0, this.duckN - 1); if (!this.duckN && this.bgmOn) this.bgmSet(this.bgmNormal(), 0.6); },
+  bgmStart(theme) {
+    if (!this.music || !this.init()) return;
+    if (this.bgmOn) { this.theme = theme || 0; this.stp = 0; return; }
+    this.theme = theme || 0; this.bgmOn = true; this.nT = this.ctx.currentTime + 0.1; this.stp = 0;
+    this.bgmSet(this.duckN ? this.bgmNormal() * 0.2 : this.bgmNormal(), 1.5); this.bgmTimer = setInterval(() => this.bgmTick(), 300);
+  },
+  bgmTheme(n) { this.theme = n; this.stp = 0; },
+  bgmStop() { if (!this.bgmOn) return; this.bgmOn = false; clearInterval(this.bgmTimer); this.bgmSet(0, 0.4); },
+  setMusic(on) { this.music = on; if (!on) this.bgmStop(); },
+  setMusicLvl(v) { this.musicLvl = v; if (this.bgmOn && !this.duckN) this.bgmSet(this.bgmNormal(), 0.1); },
+  // Generative ambient: slow pads (42 BPM; 60 BPM crimson boss theme) + soft arpeggio, endless, never loops audibly
+  bgmTick() {
+    const c = this.ctx; if (!c || !this.bgmOn) return;
+    const th = this.theme, set = BGM[th], beat = 60 / (th === 3 ? 60 : 42), spb = th === 2 ? 4 : 2, step = beat / spb, per = 4 * spb;
+    while (this.nT < c.currentTime + 1.2) {
+      const i = this.stp++, ch = set[Math.floor(i / per) % set.length], t0 = this.nT;
+      if (i % per === 0) ch.forEach((f, k) => this.bgmNote(f, t0 + k * 0.05, 4 * beat * 1.1, 0.5, 'pad'));
+      if (th === 3) { if (i % spb === 0) this.bgmNote(ch[0], t0, beat * 0.9, 0.9, 'pulse'); }
+      else this.bgmNote(ch[(i * 2 + (th === 2 ? i % 3 : 1)) % 4] * 2, t0, step * 2.5, 0.45, 'pluck');
+      this.nT += step;
+    }
+  },
+  bgmNote(f, t0, dur, vol, kind) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+    o.type = 'sine'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = kind === 'pad' ? 700 : 1100;
+    const att = kind === 'pad' ? dur * 0.35 : 0.02;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol * (kind === 'pad' ? 0.5 : 1), t0 + att); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(lp); lp.connect(g); g.connect(this.bgmBus); o.start(t0); o.stop(t0 + dur + 0.1);
+  },
+  // Formant vocal synth: contour [[time,f0],...], formants [F1,F2]; ring = metallic ring-mod rate; dual = detuned square layer
+  vox(contour, forms, dur, vol, opt = {}) {
+    if (!this.init()) return; const c = this.ctx, t0 = c.currentTime + (opt.delay || 0);
+    const bus = c.createGain(), out = c.createGain(), soft = c.createBiquadFilter(), env = c.createGain();
+    const mk = (type, det) => { const o = c.createOscillator(); o.type = type; o.detune.value = det;
+      contour.forEach(([tm, f], i) => i ? o.frequency.linearRampToValueAtTime(f, t0 + tm) : o.frequency.setValueAtTime(f, t0 + tm));
+      o.connect(bus); o.start(t0); o.stop(t0 + dur + 0.05); };
+    mk(opt.type || 'sawtooth', 0); if (opt.dual) mk('square', opt.dual);
+    forms.forEach((fm, k) => { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fm; bp.Q.value = 6; const g = c.createGain(); g.gain.value = k ? 0.55 : 1; bus.connect(bp); bp.connect(g); g.connect(out); });
+    if (opt.ring) { out.gain.value = 0.5; const m = c.createOscillator(), mg = c.createGain(); m.frequency.value = opt.ring; mg.gain.value = 0.5; m.connect(mg); mg.connect(out.gain); m.start(t0); m.stop(t0 + dur + 0.05); }
+    soft.type = 'lowpass'; soft.frequency.value = opt.lp || 3000;
+    env.gain.setValueAtTime(0.0001, t0); env.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.04, dur / 3)); env.gain.setValueAtTime(vol, t0 + dur * 0.7); env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    out.connect(soft); soft.connect(env); this.route(env, opt.send === undefined ? 0.25 : opt.send);
+  },
+  // Aria: bright, sweet — pitch contours inside 600 Hz–350 Hz
+  ariaSfx(kind) {
+    if (!this.sound) return;
+    if (kind === 'gasp') this.vox([[0, 350], [0.08, 600], [0.3, 400]], [850, 1250], 0.3, 0.2, { lp: 3600 });
+    else { this.vox([[0, 380], [0.12, 520]], [800, 1200], 0.16, 0.18, { lp: 3600 }); this.vox([[0, 450], [0.2, 600]], [700, 1700], 0.24, 0.18, { delay: 0.17, lp: 3600 }); }
+  },
+  // Leo: warm, resonant, 180–120 Hz with subtle robotic harmonics
+  leoSfx() { if (!this.sound) return; this.vox([[0, 180], [0.22, 120]], [500, 1000], 0.3, 0.2, { dual: 8, lp: 2200 }); },
+  // Chomp the Phantom: 80–140 Hz metallic ring-modulated rumble
+  ghostLaugh() { if (!this.sound) return; this.duck(); setTimeout(() => this.unduck(), 900); [0, 1, 2].forEach(k => this.vox([[0, 140], [0.14, 90]], [700, 1100], 0.16, 0.26, { type: 'square', dual: 7, ring: 38, lp: 2400, delay: k * 0.2 })); },
+  ghostGrowl(dur) { if (!this.sound) return; this.duck(); setTimeout(() => this.unduck(), dur * 1000 + 300); this.vox([[0, 80], [dur, 130]], [450, 900], dur, 0.28, { type: 'square', dual: 9, ring: 30, lp: 1800 }); },
+  // Layered CRUNCH + CHOMP + GULP
+  chomp() {
+    if (!this.sound || !this.init()) return; const c = this.ctx, t0 = c.currentTime; this.duck(); setTimeout(() => this.unduck(), 900);
+    [0, 0.055, 0.11].forEach((d, i) => {
+      const s = c.createBufferSource(); s.buffer = this.noiseBuf(); s.playbackRate.value = 1.2 + i * 0.3;
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3000 - i * 400; bp.Q.value = 1.2;
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0 + d); g.gain.linearRampToValueAtTime(0.22, t0 + d + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.05);
+      s.connect(hp); hp.connect(bp); bp.connect(g); this.route(g, 0.15); s.start(t0 + d, 0, 0.06);
+    });
+    const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.22);
+    og.gain.setValueAtTime(0.0001, t0); og.gain.linearRampToValueAtTime(0.4, t0 + 0.01); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26); o.connect(og); this.route(og, 0.2); o.start(t0); o.stop(t0 + 0.3);
+    const o2 = c.createOscillator(), fm = c.createOscillator(), fg = c.createGain(), g2 = c.createGain(); o2.type = 'sine';
+    o2.frequency.setValueAtTime(320, t0 + 0.28); o2.frequency.exponentialRampToValueAtTime(110, t0 + 0.46); fm.frequency.value = 38; fg.gain.value = 60; fm.connect(fg); fg.connect(o2.frequency);
+    g2.gain.setValueAtTime(0.0001, t0 + 0.28); g2.gain.linearRampToValueAtTime(0.22, t0 + 0.3); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+    o2.connect(g2); this.route(g2, 0.2); o2.start(t0 + 0.28); fm.start(t0 + 0.28); o2.stop(t0 + 0.52); fm.stop(t0 + 0.52);
+  },
+  tick(p) { if (!this.sound || !this.init()) return; const c = this.ctx, t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = 1100 + p * 500; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.09, t0 + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07); o.connect(g); this.route(g, 0.1); o.start(t0); o.stop(t0 + 0.09); },
+  zap() { if (!this.sound || !this.init()) return; const c = this.ctx, t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(1600, t0); o.frequency.exponentialRampToValueAtTime(180, t0 + 0.14); lp.type = 'lowpass'; lp.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.07, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16); o.connect(lp); lp.connect(g); this.route(g, 0.2); o.start(t0); o.stop(t0 + 0.2); },
+  sparkle() { if (!this.sound || !this.init()) return; const t0 = this.ctx.currentTime; [1568, 2093, 2637].forEach((f, i) => this.mallet(f, t0 + 0.08 + i * 0.05, 0.06, 0.6, 0.5)); },
+  chime5() { if (!this.sound || !this.init()) return; const t0 = this.ctx.currentTime; [1046.5, 1318.5, 1568, 2093].forEach((f, i) => this.mallet(f, t0 + i * 0.06, 0.09, 0.9, 0.5)); },
+  choir(notes, dur, vol) { if (!this.sound) return; notes.forEach(f => this.vox([[0, f], [dur, f]], [450, 900], dur, vol, { lp: 2500, send: 0.5 })); }
+});
+
+const Voice = {
+  prof: {
+    aria: { pitch: 1.5, rate: 1.04, pref: /aria|jenny|zira|samantha|heera|swara|kalpana|female|susan|karen|aditi|hindi/i },
+    leo: { pitch: 0.62, rate: 0.95, pref: /david|mark|guy|ryan|hemant|prabhat|daniel|alex|james|\bmale\b/i, avoid: /female/i }
+  },
+  cur: null,
+  pick(who) {
+    if (!('speechSynthesis' in window)) return null;
+    const pre = S.lang === 'hi' ? 'hi' : 'en', p = this.prof[who], vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(pre));
+    let m = vs.filter(v => p.pref.test(v.name) && !(p.avoid && p.avoid.test(v.name)));
+    if (!m.length) m = vs.filter(v => !(p.avoid && p.avoid.test(v.name)));
+    return m.find(v => /natural|neural|online/i.test(v.name)) || m[0] || vs[0] || null;
+  },
+  // Speaks one line in a character voice; ducks the music while speaking; resolves when finished (or skipped)
+  say(who, text, opt = {}) {
+    return new Promise(res => {
+      let fin = false, ducked = false, timer = null;
+      const end = () => { if (fin) return; fin = true; clearTimeout(timer); if (ducked) A.unduck(); if (this.cur === end) this.cur = null; res(); };
+      this.cur = end;
+      if (!(A.voice && 'speechSynthesis' in window)) { timer = setTimeout(end, Math.max(1200, text.length * 55)); return; }
+      speechSynthesis.cancel();
+      const p = this.prof[who], u = new SpeechSynthesisUtterance(text);
+      u.lang = S.lang === 'hi' ? 'hi-IN' : 'en-US'; u.pitch = p.pitch; u.rate = p.rate * A.rate * (opt.whisper ? 0.9 : 1); u.volume = opt.whisper ? 0.45 : 1;
+      const v = this.pick(who); if (v) u.voice = v;
+      u.onstart = () => { if (!ducked) { ducked = true; A.duck(); } };
+      u.onend = end; u.onerror = end;
+      timer = setTimeout(end, text.length * 130 + 4000);
+      speechSynthesis.speak(u);
+    });
+  },
+  skip() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (this.cur) this.cur(); }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* =====================================================================
+   TABS · CREATOR BRANDING · CERTIFICATE · HISTORY · EXPORT · WEAK KEYS
+   ===================================================================== */
+let TAB = 'classic', classicStep = 'step-admin', LAST = null, LAST_AR = null;
+S.sudden = false; S.pace = 1;
+
+function switchTab(name) {
+  if (name === TAB) return;
+  if (name === 'arcade') {
+    if (G && !G.ended) { clearInterval(G.timer); G.ended = true; G.running = false; } // classic session is quietly closed
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $('panel-classic').hidden = true; $('panel-arcade').hidden = false; TAB = 'arcade'; arcadeMenu();
+  } else {
+    arStop(); A.bgmStop(); $('panel-arcade').hidden = true; $('panel-classic').hidden = false; TAB = 'classic';
+    showStep(classicStep && classicStep !== 'step-admin' ? classicStep : 'step-profile');
+  }
+  ['classic', 'arcade'].forEach(n => { const b = $('tab-' + n); b.setAttribute('aria-selected', n === TAB); b.tabIndex = n === TAB ? 0 : -1; });
+}
+$('tab-classic').addEventListener('click', () => switchTab('classic'));
+$('tab-arcade').addEventListener('click', () => switchTab('arcade'));
+$('tabbar').addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) { e.preventDefault(); const n = (e.key === 'ArrowLeft' || e.key === 'Home') ? 'classic' : 'arcade'; switchTab(n); $('tab-' + n).focus(); }
+});
+
+// ----- Creator branding -----
+function openBio() { $('bioBody').innerHTML = t('bioBody').map(p => `<p style="margin-bottom:.7rem">${p}</p>`).join(''); openModal('bioModal'); }
+$('brandBadge').addEventListener('click', () => { if (!openModalEl()) openBio(); });
+$('btnBioClose').addEventListener('click', () => closeModal('bioModal'));
+// Audio watermark on every 5-streak (classic): bright chime + a soft whispered line from Aria
+function watermark() {
+  A.chime5(); const m = t('wm'); announce(m, true);
+  if (A.voice && TAB === 'classic') Voice.say('aria', m, { whisper: true }).then(() => { if (!G.ended && TAB === 'classic') A.speak(G.cur); });
+}
+// ----- Certificate (standalone gold-bordered HTML: downloadable and printable) -----
+function certHTML(d) {
+  const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let star = ''; for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24, r = i % 2 ? 46 : 40; star += (50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1) + ' '; }
+  const date = new Date().toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(t('certTitle'))} — ${e(d.player)}</title><style>
+@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:#14110a;font-family:Georgia,"Noto Serif Devanagari",serif;color:#2a2210;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.cert{width:1050px;max-width:100%;min-height:700px;background:#fffaf0;border:14px double #c9a227;outline:3px solid #7a5c10;outline-offset:-26px;padding:3rem 4rem 7rem;text-align:center;position:relative}
+h1{font-size:2.6rem;color:#7a5c10;margin:.2rem 0;letter-spacing:2px}.sub{font-size:1.2rem;margin:1.2rem 0 .2rem}.who{font-size:2.6rem;margin:.4rem 0;border-bottom:2px solid #c9a227;display:inline-block;padding:0 2rem}
+.stats{display:flex;justify-content:center;gap:2.5rem;margin:1.6rem 0;font-size:1.1rem;flex-wrap:wrap}.stats b{display:block;font-size:2rem;color:#7a5c10}
+.sign{position:absolute;bottom:2.4rem;left:4rem;text-align:left}.sign b{font-size:1.3rem;display:block;border-top:2px solid #7a5c10;padding-top:.3rem}.seal{position:absolute;bottom:1.6rem;right:4rem}
+@media print{body{background:#fff;padding:0}.cert{width:100%;min-height:100vh}}</style></head><body><main class="cert">
+<h1>${e(t('certTitle'))}</h1><p class="sub">${e(t('certIssued'))}</p><div class="who">${e(d.player)}</div><p class="sub">${e(t('certFor'))}</p>
+<div class="stats"><div><b>${e(d.wpm)}</b>${e(t('certWpm'))}</div><div><b>${e(d.acc)}%</b>${e(t('certAcc'))}</div><div><b>${e(d.score)}</b>${e(t('certScore'))}</div><div><b>${e(d.mode)}</b>${e(t('certMode'))}</div></div>
+<p class="sub">${e(d.badge || '')}</p>
+<div class="sign"><p>${e(t('certDate'))}: ${e(date)}</p><b>${e(t('certArch'))}</b></div>
+<svg class="seal" width="130" height="130" viewBox="0 0 100 100" role="img" aria-label="Golden seal"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#fff2a8"/><stop offset=".6" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a12"/></radialGradient></defs><polygon points="${star}" fill="url(#g)"/><circle cx="50" cy="50" r="30" fill="none" stroke="#7a5c10" stroke-width="2"/><text x="50" y="47" text-anchor="middle" font-size="8.5" fill="#5a4208" font-weight="700">TYPOSPHERE</text><text x="50" y="60" text-anchor="middle" font-size="8" fill="#5a4208">★ ★ ★</text></svg>
+</main></body></html>`;
+}
+function download(text, name, type) {
+  const b = new Blob(['\uFEFF' + text], { type: type + ';charset=utf-8' }), u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); announce(t('saved'), true);
+}
+function certDownload(d) { if (d) download(certHTML(d), 'TypoSphere-Certificate-' + d.player.replace(/[^\w\u0900-\u097F-]+/g, '_') + '.html', 'text/html'); }
+function certPrint(d) {
+  if (!d) return; const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(() => f.remove(), 5000); }; f.srcdoc = certHTML(d);
+}
+$('btnCertDl').addEventListener('click', () => certDownload(LAST));
+$('btnCertPrint').addEventListener('click', () => certPrint(LAST));
+$('btnArCertDl').addEventListener('click', () => certDownload(LAST_AR));
+$('btnArCertPrint').addEventListener('click', () => certPrint(LAST_AR));
+
+// ----- History trend + TXT export -----
+const fmtDate = d => new Date(d).toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-GB', { day: 'numeric', month: 'short' });
+const modeName = x => t(x.mode === 'arcade' ? 'modeArcade' : 'modeClassic');
+function renderTrend(el) {
+  el.textContent = ''; const list = store.get('tsx.history', []).filter(h => (h.mode || 'classic') === 'classic').slice(-5);
+  const title = document.createElement('p'); title.className = 'group-label'; title.textContent = t('trendTitle'); el.appendChild(title);
+  if (!list.length) { const p = document.createElement('p'); p.className = 'meta-line'; p.textContent = t('trendNone'); el.appendChild(p); return; }
+  const max = Math.max(10, ...list.map(x => Number(x.wpm) || 0)), n = list.length, wrap = document.createElement('div');
+  wrap.innerHTML = `<svg viewBox="0 0 ${n * 60} 90" width="100%" height="90" aria-hidden="true">` + list.map((x, i) => {
+    const w = Number(x.wpm) || 0, a = Number(x.acc) || 0, h = Math.round(w / max * 60);
+    return `<rect x="${i * 60 + 10}" y="${70 - h}" width="40" height="${h}" rx="4" fill="var(--accent)"/><text x="${i * 60 + 30}" y="${66 - h}" text-anchor="middle" font-size="11" fill="var(--text)">${w}</text><text x="${i * 60 + 30}" y="86" text-anchor="middle" font-size="10" fill="var(--muted)">${a}%</text>`;
+  }).join('') + '</svg>'; el.appendChild(wrap);
+  const ol = document.createElement('ol'); ol.style.cssText = 'text-align:left;padding-left:1.4rem;margin:.4rem 0';
+  list.forEach(x => { const li = document.createElement('li'); li.textContent = t('histRow', fmtDate(x.d), Number(x.wpm) || 0, Number(x.acc) || 0); ol.appendChild(li); }); el.appendChild(ol);
+  if (n > 1) { const d = (Number(list[n - 1].wpm) || 0) - (Number(list[0].wpm) || 0), p = document.createElement('p'); p.className = 'meta-line'; p.textContent = d > 0 ? t('trendUp', d) : d < 0 ? t('trendDown', -d) : t('trendFlat'); el.appendChild(p); }
+}
+function openHist() {
+  renderTrend($('histTrend')); const ol = $('histList'); ol.textContent = '';
+  const h = store.get('tsx.history', []).slice(-10).reverse();
+  if (!h.length) { const li = document.createElement('li'); li.textContent = t('trendNone'); ol.appendChild(li); }
+  h.forEach(x => { const li = document.createElement('li'); li.textContent = t('histRowAll', fmtDate(x.d), modeName(x), Number(x.wpm) || 0, Number(x.acc) || 0, Number(x.xp) || 0); ol.appendChild(li); });
+  openModal('histModal');
+}
+function exportTxt() {
+  const h = store.get('tsx.history', []), best = store.get('tsx.best', 0), day = store.get('tsx.day', { n: 0 }), weak = store.get('tsx.lastWeak', []);
+  const L = [t('repTitle'), '='.repeat(44), `${t('repPlayer')}: ${S.name}`, `${t('repDate')}: ${new Date().toLocaleString()}`, `${t('repBest')}: ${best} WPM`, `${t('repDay')}: ${day.n}`, '', t('repSessions') + ':'];
+  h.slice(-30).forEach((x, i) => L.push(`${i + 1}. ${fmtDate(x.d)} | ${modeName(x)} | ${x.wpm} WPM | ${x.acc}% | ${x.xp}`));
+  if (!h.length) L.push('- ' + t('repNone'));
+  L.push('', t('repWeak') + ': ' + (weak.length ? weak.map(w => (w[0] === ' ' ? '[space]' : w[0]) + ' x' + w[1]).join(', ') : t('repNone')));
+  download(L.join('\r\n'), 'TypoSphere-report-' + new Date().toISOString().slice(0, 10) + '.txt', 'text/plain');
+}
+$('btnHistory').addEventListener('click', openHist);
+$('btnHistClose').addEventListener('click', () => closeModal('histModal'));
+$('btnHistExport').addEventListener('click', exportTxt);
+$('btnExport').addEventListener('click', exportTxt);
+// ----- Practice weak keys -----
+function weakPool(keys) {
+  const b = BANK[S.lang], all = [].concat(b.home, b.words, b.fun, b.animals, b.fruits, b.veggies, b.colors, b.advanced, b.numbers), out = new Set();
+  keys.forEach(k => { all.filter(w => w.includes(k)).slice(0, 12).forEach(w => out.add(w)); out.add(k + k + k); out.add('a' + k + 'a'); });
+  return [...out];
+}
+$('btnPracticeWeak').addEventListener('click', () => {
+  const keys = store.get('tsx.lastWeak', []).map(w => w[0]).filter(k => k && k.trim()); if (!keys.length) return;
+  S.track = 'custom'; S.custom = weakPool(keys).join(' '); $('customInput').value = S.custom; setGroup('track', 'custom'); $('customGroup').style.display = 'block';
+  closeModal('resultModal'); showStep('step-game'); initSession();
+});
+
+// ----- Audio settings sync (profile + arcade menu + in-game button) -----
+function syncAudioUI() {
+  ['chkMusic', 'chkMusic2'].forEach(i => $(i).checked = A.music); ['musicRange', 'musicRange2'].forEach(i => $(i).value = A.musicLvl);
+  ['volRange', 'volRange2'].forEach(i => $(i).value = Math.round(A.vol * 100));
+  $('btnMusic').textContent = t('musicBtn', A.music); $('btnMusic').setAttribute('aria-pressed', A.music);
+}
+function musicNow() { if (TAB === 'arcade' && A.music) A.bgmStart(['play', 'intro', 'lunge'].includes(AR.phase) ? AR.level : 0); }
+function onMusicToggle(on) { A.setMusic(on); syncAudioUI(); musicNow(); persist(); announce(t('musicBtn', on), true); }
+['chkMusic', 'chkMusic2'].forEach(id => $(id).addEventListener('change', e => onMusicToggle(e.target.checked)));
+$('btnMusic').addEventListener('click', () => onMusicToggle(!A.music));
+['musicRange', 'musicRange2'].forEach(id => { $(id).addEventListener('input', e => { A.setMusicLvl(+e.target.value); syncAudioUI(); e.target.setAttribute('aria-valuetext', e.target.value + '%'); }); $(id).addEventListener('change', persist); });
+$('volRange').addEventListener('input', syncAudioUI);
+$('volRange2').addEventListener('input', e => { A.setVol(+e.target.value / 100); syncAudioUI(); e.target.setAttribute('aria-valuetext', e.target.value + '%'); });
+$('volRange2').addEventListener('change', persist);
+group('pace', v => { S.pace = parseFloat(v); persist(); });
+
+/* =====================================================================
+   PHANTOM CHOMP ARCADE
+   ===================================================================== */
+const THEMES = [
+  { a: '#0b0b1a', b: '#1a1033', line: 'rgba(150,120,255,.10)', ghost: '#d9ccff', glow: '#8b5cf6' },
+  { a: '#170d2b', b: '#2e1065', line: 'rgba(167,139,250,.12)', ghost: '#e6dcff', glow: '#8b5cf6' },
+  { a: '#021a2b', b: '#065a7a', line: 'rgba(56,189,248,.14)', ghost: '#8be9ff', glow: '#22d3ee' },
+  { a: '#2a0508', b: '#6b1018', line: 'rgba(248,113,113,.14)', ghost: '#ffb4b4', glow: '#ef4444' }
+];
+const NEED = [10, 12, 14], WORDX = 620;
+const AR = { phase: 'menu', run: 0, level: 1, lives: 3, score: 0, streak: 0, best: 0, need: 10, done: 0, word: '', chars: [], typed: [], limit: 5, left: 5, pace: 1, paused: false, helping: false, bag: [], gx: 70, gx0: 70, mouth: 0, lunge: 0, flash: 0, time: 0, parts: [], raf: 0, last: 0, keys: 0, ok: 0, okChars: 0, hits: 0, shown: 0, tickN: -1, lastGasp: 0, nextTp: 0, tpOff: 0, jump: false, cheerI: 0, skip: false, playTime: 0, prevLen: 0, bit: false, dead: false, cx: null };
+
+function arShow(id) {
+  document.querySelectorAll('.a-step').forEach(e => e.classList.remove('active')); $(id).classList.add('active');
+  if (id === 'ar-play') $('arInput').focus(); else { const h = $(id).querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); } }
+}
+function arStop() { AR.run++; cancelAnimationFrame(AR.raf); Voice.skip(); AR.phase = 'menu'; AR.helping = false; AR.paused = false; }
+function arcadeMenu() {
+  arStop(); A.init(); A.bgmStart(0); $('arBest').textContent = t('arBest', store.get('tsx.arcadeBest', 0)); arShow('ar-menu'); syncAudioUI();
+}
+function addBubble(who, text) {
+  const d = document.createElement('div'); d.className = 'bubble ' + who; const w = document.createElement('span'); w.className = 'who'; w.textContent = who === 'aria' ? t('nameAria') : t('nameLeo');
+  d.appendChild(w); d.appendChild(document.createTextNode(text)); $('arBubbles').appendChild(d); d.scrollIntoView({ block: 'nearest' });
+}
+// Each spoken line is shown as a visual speech bubble AND announced through the live region
+async function playLines(lines, run) {
+  AR.skip = false; $('arBubbles').textContent = '';
+  for (const [who, text] of lines) {
+    if (run !== AR.run || AR.skip) break;
+    addBubble(who, text); announce((who === 'aria' ? t('nameAria') : t('nameLeo')) + ': ' + text);
+    await Voice.say(who, text); if (run !== AR.run) return; await sleep(300);
+  }
+}
+async function wait(ms, run) { const end = performance.now() + ms; while (performance.now() < end && !AR.skip && run === AR.run) await sleep(80); }
+function skipStory() { if (AR.phase === 'briefing' || AR.phase === 'intro') { AR.skip = true; Voice.skip(); } }
+async function startMission() {
+  AR.run++; const run = AR.run; A.init();
+  Object.assign(AR, { level: 1, lives: 3, score: 0, streak: 0, best: 0, keys: 0, ok: 0, okChars: 0, hits: 0, shown: 0, playTime: 0, cheerI: 0, paused: false, helping: false, dead: false, parts: [], pace: S.pace || 1 });
+  A.bgmStart(0);
+  if (!$('chkSkipBrief').checked) {
+    AR.phase = 'briefing'; $('arStoryTitle').textContent = t('briefTitle'); $('arBubbles').textContent = ''; arShow('ar-story');
+    await playLines(t('story').prologue, run); if (run !== AR.run) return;
+  }
+  levelIntro(1, run);
+}
+async function levelIntro(n, run) {
+  AR.phase = 'intro'; AR.level = n; A.bgmStart(n); A.bgmTheme(n);
+  $('arStoryTitle').textContent = t('lvlTitles')[n - 1]; $('arBubbles').textContent = ''; arShow('ar-story'); announce(t('lvlTitles')[n - 1]);
+  const t0 = performance.now(); if (n === 3) A.ghostGrowl(0.9);
+  await playLines(t('story').lv[n - 1], run); if (run !== AR.run) return;
+  await wait(4000 - (performance.now() - t0), run); if (run !== AR.run) return;
+  startLevel(n, run);
+}
+function startLevel(n, run) {
+  AR.skip = false; AR.level = n; AR.done = 0; AR.need = NEED[n - 1]; AR.bag = []; AR.gx = 70; AR.tpOff = 0; AR.parts = []; AR.helping = false; AR.nextTp = 2; AR.time = 0;
+  arShow('ar-play'); AR.cx = $('arCanvas').getContext('2d'); $('arInput').disabled = false; arHud(); nextWord();
+  AR.last = performance.now(); cancelAnimationFrame(AR.raf); AR.raf = requestAnimationFrame(arLoop);
+}
+function arPool() {
+  const b = BANK[S.lang]; let p = [].concat(b.words, b.fun, b.animals, b.fruits);
+  if (AR.level === 1) p = p.filter(w => Array.from(w).length <= 7); else if (AR.level === 3) p = p.concat(b.advanced.slice(0, 6));
+  return p.length > 6 ? p : [].concat(b.words);
+}
+function arNextItem() { if (!AR.bag.length) AR.bag = shuffle(arPool().slice()); return AR.bag.pop(); }
+function nextWord(skipSpeak) {
+  const surge = AR.level === 3 && (AR.shown++ % 4 === 3); if (AR.level !== 3) AR.shown++;
+  let w = arNextItem(); if (surge) w += ' ' + arNextItem();
+  AR.word = w; AR.chars = Array.from(w); AR.typed = []; AR.prevLen = 0;
+  AR.limit = ([5.5, 4, 3][AR.level - 1] + Math.max(0, AR.chars.length - 6) * 0.12) * (surge ? 1.35 : 1) * AR.pace; AR.left = AR.limit; AR.tickN = -1; AR.phase = 'play';
+  const inp = $('arInput'); inp.value = ''; inp.classList.remove('error'); $('arTargetSR').lang = S.lang; $('arTargetSR').textContent = t('typeThis') + ': ' + w;
+  announce(w); if (!skipSpeak) A.speak(w);
+}
+function arHud() {
+  $('arLvl').textContent = t('lvlTitles')[AR.level - 1]; $('arHearts').textContent = '❤️'.repeat(Math.max(0, AR.lives)) + '🖤'.repeat(Math.max(0, 3 - AR.lives)); $('arHearts').setAttribute('aria-label', t('livesLabel', AR.lives));
+  $('arScore').textContent = AR.score; $('arStreak').textContent = AR.streak; $('arLeft').textContent = Math.max(0, AR.need - AR.done);
+}
+function toast(text) { const el = $('arToast'); el.textContent = text; el.classList.add('show'); clearTimeout(AR.toastT); AR.toastT = setTimeout(() => el.classList.remove('show'), 1600); }
+function burst(x, y, n, cols, spread, add) {
+  if (!FX.on) n = Math.min(n, 8);
+  for (let i = 0; i < n; i++) { const life = 0.7 + Math.random() * 0.5; AR.parts.push({ x: x + (Math.random() - .5) * spread, y: y + (Math.random() - .5) * 30, vx: (Math.random() - .5) * 160, vy: -Math.random() * 140, g: 260, life, max: life, r: 1.5 + Math.random() * 3, c: cols[i % cols.length], add }); }
+}
+function arLoop(ts) {
+  if (TAB !== 'arcade' || !['play', 'lunge'].includes(AR.phase)) return;
+  const dt = Math.min(0.1, (ts - AR.last) / 1000 || 0); AR.last = ts; arUpdate(dt); arDraw();
+  if (['play', 'lunge'].includes(AR.phase)) AR.raf = requestAnimationFrame(arLoop);
+}
+function arUpdate(dt) {
+  AR.time += dt; AR.parts = AR.parts.filter(p => (p.life -= dt) > 0); AR.parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; });
+  AR.flash = Math.max(0, AR.flash - dt * 2.5);
+  if (AR.phase === 'play') {
+    if (!AR.paused && !AR.helping) { AR.left -= dt; AR.playTime += dt; }
+    const frac = Math.max(0, AR.left / AR.limit);
+    if (AR.level === 3 && !AR.paused && AR.time > AR.nextTp) { AR.nextTp = AR.time + 2 + Math.random() * 2; AR.tpOff = (Math.random() - 0.5) * 240; AR.flash = 1; AR.jump = true; A.zap(); } // boss teleport
+    const tx = Math.max(40, Math.min(420, 70 + (1 - frac) * 300 + (AR.level === 3 ? AR.tpOff : 0)));
+    if (AR.jump) { AR.gx = tx; AR.jump = false; } else AR.gx += (tx - AR.gx) * Math.min(1, dt * 6);
+    if (AR.left > 0 && AR.left <= 2 && !AR.paused && !AR.helping) { const n = Math.ceil(AR.left * 2); if (n !== AR.tickN) { AR.tickN = n; A.tick(1 - AR.left / 2); } } // urgency tick
+    if (AR.left <= 0) arMiss();
+  } else if (AR.phase === 'lunge') {
+    AR.lunge += dt / 0.4; const e = Math.sin(Math.min(1, AR.lunge) * Math.PI); AR.mouth = e; AR.gx = AR.gx0 + (480 - AR.gx0) * e;
+    if (!AR.bit && AR.lunge >= 0.5) { AR.bit = true; arEaten(); }
+    if (AR.lunge >= 1) { AR.mouth = 0; arAfterMiss(); }
+  }
+}
+function arMiss() { AR.phase = 'lunge'; AR.lunge = 0; AR.bit = false; AR.gx0 = AR.gx; A.chomp(); }
+function arEaten() {
+  AR.lives--; AR.streak = 0; AR.done++; burst(WORDX, 125, 36, ['#7f1d1d', '#450a0a', '#b91c1c', '#991b1b'], 200, false); fxClass($('arStage'), 'shake', 420);
+  A.ariaSfx('gasp'); setTimeout(() => A.ghostLaugh(), 350); AR.word = ''; AR.chars = []; arHud(); announce(t('eaten', Math.max(0, AR.lives))); if (AR.lives <= 0) AR.dead = true;
+}
+function arAfterMiss() {
+  if (AR.dead) { arFinish(false); return; }
+  if (AR.done >= AR.need) { levelClear(); return; }
+  AR.gx = 70; AR.tpOff = 0; nextWord();
+}
+function arHit() {
+  const run = AR.run; AR.streak++; AR.best = Math.max(AR.best, AR.streak); const mult = 1 + Math.floor(AR.streak / 5);
+  AR.score += Math.round((10 * AR.level + Math.floor(AR.left * 4)) * mult); AR.hits++; AR.done++; AR.okChars += AR.chars.length + 1;
+  burst(WORDX, 125, 40, ['#ffd700', '#fff4b0', '#ffb300'], 240, true); A.correct(AR.streak); A.sparkle();
+  let line = null;
+  if (AR.streak % 5 === 0) { line = t('wm'); A.chime5(); } else if (AR.streak % 3 === 0) { line = t('cheers')[AR.cheerI++ % 2]; A.ariaSfx('cheer'); }
+  if (line) { toast(line); announce(line, true); }
+  arHud();
+  if (AR.done >= AR.need) { levelClear(); return; }
+  AR.gx = Math.max(70, AR.gx - 80); const spoken = !!(line && A.voice); nextWord(spoken);
+  if (spoken) { AR.helping = true; Voice.say('aria', line, { whisper: AR.streak % 5 === 0 }).then(() => { AR.helping = false; if (AR.run === run && AR.phase === 'play') A.speak(AR.word); }); }
+}
+function levelClear() {
+  const run = AR.run; AR.phase = 'clear'; cancelAnimationFrame(AR.raf); $('arInput').disabled = true; AR.parts = [];
+  if (AR.level >= 3) { arFinish(true); return; }
+  if (AR.lives < 3) AR.lives++; arHud(); A.levelUp(); A.leoSfx(); levelIntro(AR.level + 1, run);
+}
+function arFinish(won) {
+  AR.phase = won ? 'victory' : 'over'; cancelAnimationFrame(AR.raf); $('arInput').disabled = true; A.bgmTheme(0);
+  const acc = AR.keys ? Math.round(AR.ok / AR.keys * 100) : 100, wpm = Math.round(AR.okChars / 5 / (Math.max(AR.playTime, 5) / 60));
+  const hist = store.get('tsx.history', []); hist.push({ d: Date.now(), mode: 'arcade', wpm, acc, xp: AR.score, track: 'arcade', lang: S.lang }); store.set('tsx.history', hist.slice(-30));
+  const prev = store.get('tsx.arcadeBest', 0), nb = AR.score > prev; if (nb) store.set('tsx.arcadeBest', AR.score);
+  const win = t('story').win, run = AR.run;
+  LAST_AR = { player: S.name, mode: t('modeArcade'), wpm, acc, score: AR.score, badge: t(won ? 'arWinTitle' : 'arOverTitle') };
+  $('arEndTitle').textContent = t(won ? 'arWinTitle' : 'arOverTitle'); $('arEndMsg').textContent = won ? win.map(x => x[1]).join(' ') : t('arOverAdvice');
+  $('arEScore').textContent = AR.score; $('arELevel').textContent = AR.level; $('arEAcc').textContent = acc + '%'; $('arEStreak').textContent = AR.best; $('arEndBadge').textContent = nb ? t('newBest') : '';
+  announce($('arEndTitle').textContent + '. ' + $('arEndMsg').textContent + ' ' + t('scoreLabel') + ' ' + AR.score);
+  openModal('arEndModal');
+  if (won) { (async () => { await Voice.say('aria', win[0][1]); if (AR.run !== run) return; await Voice.say('leo', win[1][1]); if (AR.run !== run) return; A.fanfare(); A.choir([261.63, 329.63, 392, 523.25], 3.2, 0.07); confetti(); })(); }
+  else { A.ghostLaugh(); if (A.voice) Voice.say('aria', t('arOverAdvice')); }
+}
+// ----- input & shortcuts -----
+$('arInput').addEventListener('input', e => {
+  if (AR.phase !== 'play') return;
+  const inp = $('arInput'), val = inp.value, typed = Array.from(val);
+  if (typed.length > AR.prevLen && !e.isComposing) {
+    const i = typed.length - 1; AR.keys++;
+    if (typed[i] === AR.chars[i]) { AR.ok++; A.click(); } else { const n = performance.now(); if (n - AR.lastGasp > 900) { AR.lastGasp = n; A.ariaSfx('gasp'); } } // Aria's shocked gasp on typos
+  }
+  AR.prevLen = typed.length; AR.typed = typed; inp.classList.toggle('error', typed.some((c, i) => c !== AR.chars[i]));
+  if (val === AR.word) arHit();
+});
+function arRepeat() { if (AR.phase !== 'play') return; announce(AR.word); if (A.voice) { AR.helping = true; Voice.say('aria', AR.word).then(() => { AR.helping = false; }); } }
+function arSpell() {
+  if (AR.phase !== 'play') return; const m = t('spellIs') + ': ' + graphemes(AR.word).map(symName).join(', '); announce(m);
+  if (A.robot) { A.robotSpeak(AR.word); AR.helping = true; setTimeout(() => AR.helping = false, AR.chars.length * 170 + 400); }
+  else if (A.voice) { AR.helping = true; Voice.say('aria', m).then(() => { AR.helping = false; }); }
+}
+function arSkipWord() { if (AR.phase !== 'play') return; AR.gx = 70; nextWord(); }
+function arStatus() { const m = t('arStatus', AR.level, AR.lives, AR.score, AR.streak, Math.max(0, AR.need - AR.done)); announce(m); A.speak(m); }
+function arPause() {
+  if (AR.phase !== 'play') return; AR.paused = !AR.paused; $('arPause').textContent = AR.paused ? t('btnResume') : t('btnPause'); announce(t(AR.paused ? 'paused' : 'resumed'), true);
+  if (!AR.paused) $('arInput').focus();
+}
+function arcadeKeys(e) {
+  const ph = AR.phase;
+  if (ph === 'briefing' || ph === 'intro') { if ((e.key === ' ' || e.key === 'Enter') && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); skipStory(); } return; }
+  if (ph !== 'play' && ph !== 'lunge') return;
+  if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); arRepeat(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); arSpell(); }
+  else if (e.key === 'F9') { e.preventDefault(); arPause(); }
+  else if (e.key === 'F8') { e.preventDefault(); arStatus(); }
+  else if (e.key === 'F3') { e.preventDefault(); toggleVoice(); }
+  else if (e.key === 'F4') { e.preventDefault(); toggleSound(); }
+  else if (e.key === 'Escape') { e.preventDefault(); arSkipWord(); }
+}
+$('btnArStart').addEventListener('click', startMission);
+$('btnSkipBrief').addEventListener('click', skipStory);
+$('arRepeat').addEventListener('click', () => { $('arInput').focus(); arRepeat(); });
+$('arSpell').addEventListener('click', () => { $('arInput').focus(); arSpell(); });
+$('arSkipWord').addEventListener('click', () => { arSkipWord(); $('arInput').focus(); });
+$('arStatus').addEventListener('click', arStatus);
+$('arPause').addEventListener('click', arPause);
+$('btnArAgain').addEventListener('click', () => { closeModal('arEndModal'); startMission(); });
+$('btnArEndClose').addEventListener('click', () => closeModal('arEndModal'));
+document.addEventListener('visibilitychange', () => { if (document.hidden && TAB === 'arcade' && AR.phase === 'play' && !AR.paused) arPause(); });
+// ----- canvas rendering -----
+function arGhost(c, x, y, kind, tm, mouth, danger, th) {
+  c.save(); c.translate(x, y + (FX.on ? Math.sin(tm * 3) * 6 : 0)); const sc = kind === 2 ? 1.2 : 1; c.scale(sc, sc);
+  c.shadowColor = th.glow; c.shadowBlur = FX.on ? 24 : 0; c.fillStyle = th.ghost;
+  if (kind === 1) { c.strokeStyle = th.ghost; c.lineWidth = 9; c.lineCap = 'round'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 20, 40); for (let k = 1; k <= 4; k++) c.lineTo(i * 20 + Math.sin(tm * 4 + i + k) * 10, 40 + k * 12); c.stroke(); } }
+  c.beginPath(); c.arc(0, -8, 48, Math.PI, 0);
+  if (kind === 2) { c.lineTo(48, 46); c.lineTo(-48, 46); } else { c.lineTo(48, 46); for (let i = 0; i < 4; i++) c.quadraticCurveTo(48 - i * 24 - 12, 46 + (i % 2 ? -14 : 14), 48 - (i + 1) * 24, 46); }
+  c.closePath(); c.fill();
+  if (kind === 2) { c.beginPath(); c.moveTo(-40, -40); c.lineTo(-58, -78); c.lineTo(-20, -52); c.moveTo(40, -40); c.lineTo(58, -78); c.lineTo(20, -52); c.fill(); }
+  c.shadowBlur = 0; const red = danger > 0.65;
+  if (kind === 2) { c.fillStyle = '#ff2d2d'; c.beginPath(); c.moveTo(-34, -22); c.lineTo(-8, -14); c.lineTo(-34, -8); c.fill(); c.beginPath(); c.moveTo(34, -22); c.lineTo(8, -14); c.lineTo(34, -8); c.fill(); }
+  else [-18, 18].forEach(ex => { c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, -14, 11, 0, 6.3); c.fill(); c.fillStyle = red ? '#ff1a1a' : '#2a1a4a'; if (red && FX.on) { c.shadowColor = '#f00'; c.shadowBlur = 14; } c.beginPath(); c.arc(ex + 4, -14, 5.5, 0, 6.3); c.fill(); c.shadowBlur = 0; });
+  const mh = 4 + mouth * 26; c.fillStyle = '#1a0a1f'; c.beginPath(); c.ellipse(0, 18, 14 + mouth * 8, mh, 0, 0, 6.3); c.fill();
+  if (mouth > 0.3) { c.fillStyle = '#fff'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 6 - 3, 18 - mh); c.lineTo(i * 6 + 3, 18 - mh); c.lineTo(i * 6, 18 - mh + 7); c.fill(); } }
+  c.restore();
+}
+function arWord(c, frac) {
+  const font = s => `700 ${s}px system-ui,"Noto Sans Devanagari",sans-serif`; let size = 54; c.font = font(size);
+  let w = c.measureText(AR.word).width; if (w > 520) { size = Math.floor(size * 520 / w); c.font = font(size); w = c.measureText(AR.word).width; }
+  const typed = AR.typed; let x = WORDX - w / 2, cp = 0; c.textBaseline = 'middle'; c.textAlign = 'left';
+  graphemes(AR.word).forEach((cl, i) => {
+    const len = Array.from(cl).length; let st = 0; // 0 pending, 1 ok, 2 wrong (clusters keep Devanagari shaping intact)
+    if (cp + len <= typed.length) { st = 1; for (let k = cp; k < cp + len; k++) if (typed[k] !== AR.chars[k]) st = 2; } else { for (let k = cp; k < Math.min(typed.length, cp + len); k++) if (typed[k] !== AR.chars[k]) st = 2; }
+    const y = 125 + (AR.level === 2 && FX.on ? Math.sin(AR.time * 4 + i * 0.7) * 10 : 0);
+    c.fillStyle = st === 1 ? '#4ade80' : st === 2 ? '#f87171' : '#ffffff'; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6; c.fillText(cl, x, y); x += c.measureText(cl).width; cp += len;
+  });
+  c.shadowBlur = 0; const bw = 420, bx = WORDX - bw / 2, by = 185; // 5-second style decay gauge
+  c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(bx, by, bw, 12); c.fillStyle = `hsl(${Math.round(120 * frac)},85%,55%)`; c.fillRect(bx, by, bw * frac, 12);
+}
+function arDraw() {
+  const c = AR.cx; if (!c) return; const W = 900, H = 300, th = THEMES[AR.level] || THEMES[1], tm = AR.time;
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, th.a); bg.addColorStop(1, th.b); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = th.line; c.lineWidth = 1; const off = FX.on ? (tm * 18) % 40 : 0;
+  for (let x = -40 + off; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 20; y < H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(0, 232, W, 68);
+  const frac = Math.max(0, AR.left / AR.limit), danger = 1 - frac;
+  arGhost(c, AR.gx, 150, AR.level - 1, tm, AR.mouth, danger, th);
+  if (AR.phase === 'play' || AR.phase === 'lunge') arWord(c, frac);
+  AR.parts.forEach(p => { c.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; c.globalAlpha = Math.max(0, p.life / p.max); c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.3); c.fill(); });
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  if (AR.flash > 0 && FX.on) { c.fillStyle = 'rgba(255,255,255,' + (AR.flash * 0.4) + ')'; c.fillRect(0, 0, W, H); }
+  if (danger > 0.65 && AR.phase === 'play' && FX.on) { const g = c.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, 'rgba(255,0,0,' + (0.2 + 0.1 * Math.sin(tm * 10)) + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  if (AR.paused) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = '700 48px system-ui'; c.textAlign = 'center'; c.fillText(t('paused'), W / 2, H / 2); c.textAlign = 'left'; }
+}
+
+/* =====================================================================
+   BOOT: restore saved profile
+   ===================================================================== */
+(function boot() {
+  const p = store.get('tsx.profile', null);
+  if (p) {
+    S.name = p.name || S.name; S.theme = p.theme || 'dark'; S.size = p.size || 100; S.track = p.track || 'home'; S.duration = p.duration === undefined ? 60 : p.duration;
+    A.sound = p.sound !== false; A.voice = p.voice !== false; A.sr = p.sr !== false; A.robot = !!p.robot;
+    $('playerName').value = S.name; $('chkSound').checked = A.sound; $('chkVoice').checked = A.voice; $('chkSR').checked = A.sr; $('chkRobot').checked = A.robot;
+    $('sizeRange').value = S.size; setGroup('theme', S.theme); setGroup('track', S.track); setGroup('time', S.duration);
+    $('customGroup').style.display = S.track === 'custom' ? 'block' : 'none';
+  }
+  FX.on = p && p.fx !== undefined ? p.fx : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  FX.kb = p && p.kb !== undefined ? p.kb : true;
+  if (p && p.vol !== undefined) A.vol = p.vol; if (p && p.rate) A.rate = p.rate;
+  $('chkFx').checked = FX.on; $('chkKb').checked = FX.kb; $('volRange').value = Math.round(A.vol * 100); $('rateRange').value = A.rate;
+  if (p && p.music !== undefined) A.music = p.music; if (p && p.musicLvl !== undefined) A.musicLvl = p.musicLvl;
+  if (p && p.sudden) { S.sudden = true; $('chkSudden').checked = true; } if (p && p.pace) { S.pace = p.pace; setGroup('pace', p.pace); }
+  buildKb();
+  applyTheme(); applyLang(p && p.lang === 'hi' ? 'hi' : 'en');
+  if (store.get('tsx.unlocked', false)) { $('tabbar').hidden = false; showStep('step-profile'); }
+})();
+</script>
+</body>
+</html>

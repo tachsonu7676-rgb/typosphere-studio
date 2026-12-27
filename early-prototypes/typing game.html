@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>टाइपिंग मास्टर एडवेंचर | Ultimate Typing Tutor</title>
+<style>
+:root {
+  --bg: #0b1329;
+  --card: #152238;
+  --panel: #1c2e4a;
+  --border: #2d456b;
+  --primary: #facc15;
+  --accent: #38bdf8;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --correct: #4ade80;
+  --wrong: #f87171;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
+}
+
+header {
+  background: #060d1f;
+  border-bottom: 2px solid var(--border);
+  padding: 0.8rem 1rem;
+  text-align: center;
+}
+
+h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); color: var(--primary); }
+
+.container {
+  max-width: 56rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+  flex: 1;
+  width: 100%;
+}
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 1.2rem;
+  padding: 1.2rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.8rem;
+}
+
+.pill-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+label { font-weight: 600; color: var(--muted); font-size: 0.95rem; }
+
+select, button {
+  font: inherit;
+  border-radius: 0.5rem;
+  border: 2px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+select:focus, button:focus, input:focus {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  background: #081124;
+  border-radius: 0.8rem;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  border: 2px solid #1f3354;
+}
+
+.avatar-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.avatar-icon { font-size: 2.2rem; line-height: 1; }
+.level-info { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+.level-sub { font-size: 0.8rem; color: var(--muted); }
+
+.xp-container {
+  flex: 1 1 12rem;
+  background: var(--panel);
+  border-radius: 1rem;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.xp-bar {
+  background: linear-gradient(90deg, #38bdf8, #facc15);
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.stat-box {
+  background: var(--panel);
+  padding: 0.5rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+}
+
+.stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+.stat-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+
+/* मुख्य एक्टिव शब्द / वाक्य का फोकस एरिया */
+.target-banner {
+  background: #060e1d;
+  border: 3px solid var(--primary);
+  border-radius: 0.8rem;
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  min-height: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.target-meta { font-size: 0.85rem; color: var(--accent); margin-bottom: 0.2rem; font-weight: 700; }
+.target-word { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; color: var(--text); letter-spacing: 0.5px; }
+
+.input-box {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  border: 3px solid var(--border);
+  background: #060e1d;
+  color: var(--text);
+  font-size: 1.4rem;
+}
+
+.input-box:focus { border-color: var(--primary); }
+
+.action-row {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.combo-text { font-size: 1.1rem; font-weight: 800; color: var(--correct); }
+.btn-main {
+  background: var(--primary);
+  color: #0b1329;
+  font-weight: 800;
+  border: none;
+  padding: 0.6rem 1.4rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚀 टाइपिंग मास्टर एडवेंचर (Typing Tutor & Game)</h1>
+</header>
+
+<main class="container">
+  <div class="card">
+    
+    <div class="controls">
+      <div class="pill-group">
+        <label for="langSelect">भाषा:</label>
+        <select id="langSelect">
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="pill-group">
+        <label for="timeSelect">समय:</label>
+        <select id="timeSelect">
+          <option value="60">1 मिनट</option>
+          <option value="120">2 मिनट</option>
+          <option value="300">5 मिनट</option>
+          <option value="600">10 मिनट</option>
+          <option value="900">15 मिनट</option>
+          <option value="1200">20 मिनट</option>
+          <option value="1800">30 मिनट</option>
+        </select>
+      </div>
+
+      <button type="button" id="voiceToggle" aria-pressed="true">🗣️ आवाज़: चालू</button>
+      <button type="button" id="soundToggle" aria-pressed="true">🔊 साउंड: चालू</button>
+    </div>
+
+    <!-- गेम प्रोग्रेशन और XP बार -->
+    <div class="game-bar">
+      <div class="avatar-badge">
+        <div class="avatar-icon" id="avIcon">🐢</div>
+        <div>
+          <div class="level-info" id="lvlTitle">लेवल 1: शुरुआती कछुआ</div>
+          <div class="level-sub" id="lvlDesc">एकल शब्द अभ्यास</div>
+        </div>
+      </div>
+      <div class="xp-container" title="अगले लेवल के लिए XP प्रोग्रेस">
+        <div class="xp-bar" id="xpBar"></div>
+      </div>
+    </div>
+
+    <!-- लाइव स्कोर बोर्ड -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="timeDisp">01:00</div>
+        <div class="stat-lbl">समय बाक़ी</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="wpm">0</div>
+        <div class="stat-lbl">WPM स्पीड</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="acc">100%</div>
+        <div class="stat-lbl">शुद्धता</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="streak">0</div>
+        <div class="stat-lbl">स्ट्रीक</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="xpScore">0</div>
+        <div class="stat-lbl">XP स्कोर</div>
+      </div>
+    </div>
+
+    <!-- एक्टिव टार्गेट बॉक्स -->
+    <div class="target-banner">
+      <div class="target-meta" id="targetMeta">टार्गेट शब्द:</div>
+      <div class="target-word" id="targetWord">...</div>
+    </div>
+
+    <!-- स्क्रीन रीडर लाइव अनाउंसर -->
+    <div id="srLive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <input type="text" id="typeInput" class="input-box" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="यहाँ टाइप करें और स्पेस/एंटर दबाएँ...">
+
+    <div class="action-row">
+      <div class="combo-text" id="comboNotice">कॉम्बो: 1x</div>
+      <button type="button" class="btn-main" id="restartBtn">🔄 रीस्टार्ट / नया टेस्ट</button>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ऑडियो सिंथेसाइज़र (Web Audio API)
+const AudioFX = {
+  ctx: null,
+  soundOn: true,
+  voiceOn: true,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+  },
+  playTone(freq, type, duration, gainVal = 0.08) {
+    if (!this.soundOn) return;
+    this.init();
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch(e) {}
+  },
+  key() { this.playTone(450, 'triangle', 0.03, 0.02); },
+  correct() { this.playTone(650, 'sine', 0.08, 0.05); },
+  wrong() { this.playTone(160, 'sawtooth', 0.15, 0.08); },
+  levelUp() {
+    if (!this.soundOn) return;
+    [400, 520, 650, 800].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.2, 0.08), i * 80));
+  },
+  speakWord(text, lang) {
+    if (!this.voiceOn || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'hi' ? 'hi-IN' : 'en-US';
+    u.rate = 1.1;
+    speechSynthesis.speak(u);
+  }
+};
+
+// विस्तृत वोकैबुलरी और फेज़ डेटाबेस
+const BANK = {
+  hi: {
+    single: [
+      "सूरज", "किरण", "नदी", "पानी", "जंगल", "हवा", "पेड़", "पक्षी", "फूल", "धरती",
+      "किताब", "कलम", "ज्ञान", "दोस्त", "सपना", "उड़ान", "मेहनत", "लगन", "मंज़िल", "रंग"
+    ],
+    pair: [
+      "नीला आसमान", "ताज़ा पानी", "ठंडी हवा", "सच्चा मित्र", "कठिन परिश्रम", "सुंदर फूल",
+      "ऊँचा पर्वत", "गहरी नदी", "हरी घास", "तेज़ रफ़्तार", "उज्ज्वल भविष्य", "सच्ची लगन"
+    ],
+    sentence: [
+      "मेहनत करने वालों की कभी हार नहीं होती।",
+      "प्रकृति हमें हमेशा शांत और धैर्यवान रहना सिखाती है।",
+      "कंप्यूटर और इंटरनेट ने पूरी दुनिया को आपस में जोड़ दिया है।",
+      "हर सुबह अपने साथ आगे बढ़ने का एक नया अवसर लेकर आती है।",
+      "लगन और निरंतर अभ्यास से असंभव कार्य भी सरल बन जाता है।"
+    ]
+  },
+  en: {
+    single: [
+      "sun", "moon", "star", "river", "forest", "light", "water", "cloud", "tree", "bird",
+      "book", "dream", "focus", "speed", "power", "energy", "future", "mind", "skill", "path"
+    ],
+    pair: [
+      "clear sky", "fresh air", "deep ocean", "true friend", "hard work", "bright light",
+      "fast runner", "green valley", "great power", "strong will", "pure heart", "smart code"
+    ],
+    sentence: [
+      "Consistency is the key to mastering any difficult skill.",
+      "Nature always wears the vibrant colors of peace and spirit.",
+      "Technology connects human minds across the entire globe.",
+      "Every small practice step builds lasting typing confidence.",
+      "Stay focused on accuracy and your typing speed will naturally follow."
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+
+let currentTier = 1; // 1: Single Word, 2: Pairs, 3: Full Sentence
+let currentTarget = "";
+let currentStreak = 0;
+let xp = 0;
+let totalTypedChars = 0;
+let correctTypedChars = 0;
+let timeLeft = 60;
+let totalTime = 60;
+let timer = null;
+let isRunning = false;
+
+function announce(msg) {
+  const sr = $('srLive');
+  sr.textContent = '';
+  setTimeout(() => { sr.textContent = msg; }, 40);
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+// लेवल और टियर निर्धारित करने का इंजन
+function checkTierProgress() {
+  const prevTier = currentTier;
+  if (xp >= 300) {
+    currentTier = 3;
+    $('avIcon').textContent = '🚀';
+    $('lvlTitle').textContent = 'लेवल 3: सुपरसोनिक रॉकेट';
+    $('lvlDesc').textContent = 'पूर्ण वाक्य (Sentence) अभ्यास';
+    $('targetMeta').textContent = 'टार्गेट वाक्य:';
+  } else if (xp >= 120) {
+    currentTier = 2;
+    $('avIcon').textContent = '🐆';
+    $('lvlTitle').textContent = 'लेवल 2: तेज़ चीता';
+    $('lvlDesc').textContent = 'शब्द-युग्म (Word Pairs) अभ्यास';
+    $('targetMeta').textContent = 'टार्गेट युग्म:';
+  } else {
+    currentTier = 1;
+    $('avIcon').textContent = '🐢';
+    $('lvlTitle').textContent = 'लेवल 1: शुरुआती कछुआ';
+    $('lvlDesc').textContent = 'एकल शब्द अभ्यास';
+    $('targetMeta').textContent = 'टार्गेट शब्द:';
+  }
+
+  const nextMax = currentTier === 1 ? 120 : currentTier === 2 ? 300 : 600;
+  const perc = Math.min(100, Math.round((xp / nextMax) * 100));
+  $('xpBar').style.width = perc + '%';
+
+  if (currentTier > prevTier) {
+    AudioFX.levelUp();
+  }
+}
+
+function nextTarget() {
+  const lang = $('langSelect').value;
+  const pool = currentTier === 1 ? BANK[lang].single : currentTier === 2 ? BANK[lang].pair : BANK[lang].sentence;
+  
+  let chosen = pool[Math.floor(Math.random() * pool.length)];
+  while (chosen === currentTarget && pool.length > 1) {
+    chosen = pool[Math.floor(Math.random() * pool.length)];
+  }
+  currentTarget = chosen;
+
+  $('targetWord').textContent = currentTarget;
+  announce(currentTarget);
+  AudioFX.speakWord(currentTarget, lang);
+}
+
+function loadSession() {
+  clearInterval(timer);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  isRunning = false;
+  totalTime = parseInt($('timeSelect').value);
+  timeLeft = totalTime;
+  $('timeDisp').textContent = formatTime(timeLeft);$('wpm').textContent = '0';
+  $('acc').textContent = '100\%';$('streak').textContent = '0';
+  $('xpScore').textContent = '0';$('comboNotice').textContent = 'कॉम्बो: 1x';
+  $('typeInput').value = '';$('typeInput').disabled = false;
+  
+  currentTier = 1;
+  currentStreak = 0;
+  xp = 0;
+  totalTypedChars = 0;
+  correctTypedChars = 0;
+
+  checkTierProgress();
+  nextTarget();
+}
+
+function startTimer() {
+  isRunning = true;
+  timer = setInterval(() => {
+    timeLeft--;
+    $('timeDisp').textContent = formatTime(timeLeft);
+    updateStats();
+
+    if (timeLeft <= 0) {
+      endSession();
+    }
+  }, 1000);
+}
+
+function updateStats() {
+  const elapsed = totalTime - timeLeft;
+  if (elapsed <= 0) return;
+
+  const wpmVal = Math.round((correctTypedChars / 5) / (elapsed / 60));
+  $('wpm').textContent = Math.max(0, wpmVal);
+
+  const accVal = totalTypedChars > 0 ? Math.round((correctTypedChars / totalTypedChars) * 100) : 100;
+  $('acc').textContent = accVal + '%';
+}
+
+function endSession() {
+  clearInterval(timer);
+  isRunning = false;
+  $('typeInput').disabled = true;
+
+  const wpmVal = $('wpm').textContent;
+  const accVal = $('acc').textContent;
+  const lang = $('langSelect').value;
+
+  const finMsg = lang === 'hi'
+    ? `सेकेंड समाप्त! आपकी स्पीड ${wpmVal} WPM और शुद्धता ${accVal} रही। कुल XP: ${xp}`
+    : `Session Finished! Speed: ${wpmVal} WPM, Accuracy: ${accVal}. Total XP: ${xp}`;
+
+  announce(finMsg);
+  AudioFX.speakWord(finMsg, lang);
+}
+
+function evaluateWord() {
+  const val = $('typeInput').value.trim();
+  if (!val) return;
+
+  totalTypedChars += val.length + 1;
+
+  if (val === currentTarget) {
+    // सही टाइप हुआ
+    correctTypedChars += currentTarget.length + 1;
+    currentStreak++;
+    
+    // कॉम्बो मल्टीप्लायर
+    const combo = currentStreak >= 10 ? 3 : currentStreak >= 5 ? 2 : 1;
+    xp += 10 * combo;
+
+    $('streak').textContent = currentStreak;
+    $('xpScore').textContent = xp;
+    $('comboNotice').textContent = `कॉम्बो: ${combo}x 🔥`;
+
+    AudioFX.correct();
+    checkTierProgress();
+  } else {
+    // ग़लत टाइप हुआ
+    currentStreak = 0;
+    $('streak').textContent = '0';$('comboNotice').textContent = 'कॉम्बो: 1x';
+    xp = Math.max(0, xp - 5);
+    $('xpScore').textContent = xp;
+    
+    AudioFX.wrong();
+    // बार-बार गलती होने पर टियर डिग्रेड चेक
+    checkTierProgress();
+  }
+
+  $('typeInput').value = '';
+  nextTarget();
+}
+
+// इनपुट और कीबोर्ड इवेंट्स
+$('typeInput').addEventListener('input', () => {
+  if (!isRunning && $('typeInput').value.trim().length > 0) {
+    startTimer();
+  }
+
+  // अगर एकल शब्द या पेयर है और यूज़र ने स्पेस दबाया
+  const val = $('typeInput').value;
+  if (currentTier < 3 && val.endsWith(' ') && val.trim().length > 0) {
+    // अगर पेयर है और केवल पहला शब्द लिखकर स्पेस दिया तो वेट करें
+    if (currentTier === 2 && currentTarget.includes(' ') && val.trim().split(' ').length < 2) {
+      AudioFX.key();
+      return;
+    }
+    evaluateWord();
+  } else {
+    AudioFX.key();
+  }
+});
+
+// सेंटेंस मोड में एंटर दबाने पर सबमिट
+$('typeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    evaluateWord();
+  }
+});
+
+$('voiceToggle').addEventListener('click', () => {
+  AudioFX.voiceOn = !AudioFX.voiceOn;
+  $('voiceToggle').setAttribute('aria-pressed', AudioFX.voiceOn);$('voiceToggle').textContent = AudioFX.voiceOn ? '🗣️ आवाज़: चालू' : '🔇 आवाज़: बंद';
+});
+
+$('soundToggle').addEventListener('click', () => {
+  AudioFX.soundOn = !AudioFX.soundOn;
+  $('soundToggle').setAttribute('aria-pressed', AudioFX.soundOn);$('soundToggle').textContent = AudioFX.soundOn ? '🔊 साउंड: चालू' : '🔇 साउंड: बंद';
+});
+
+$('langSelect').addEventListener('change', loadSession);
+$('timeSelect').addEventListener('change', loadSession);$('restartBtn').addEventListener('click', () => {
+  loadSession();
+  $('typeInput').focus();
+});
+
+// शुरुआती लोड
+loadSession();
+</script>
+</body>
+</html>
