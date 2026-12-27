@@ -65,6 +65,7 @@
   }
   ol, ul { margin: 0 0 1rem; padding-left: 1.5rem; }
   li { margin: 0 0 0.6rem; }
+  .contact li { overflow-wrap: anywhere; }
   .note {
     border-left: 6px solid #0b3d91;
     padding: 0.85rem 0 0.85rem 1rem;
@@ -72,6 +73,10 @@
     background: #f5f7fb;
   }
   footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 2px solid #111111; font-size: 1rem; }
+  @media (max-width: 480px) {
+    .wrap { padding-left: 1rem; padding-right: 1rem; }
+    .contact a { font-size: 0.95rem; }
+  }
 </style>
 </head>
 <body>
@@ -151,8 +156,11 @@
 
     <section aria-labelledby="contact">
       <h2 id="contact">Contact</h2>
-      <ul>
+      <p>Use the general address for anything. The category addresses are optional; they only change how your message is sorted when it arrives.</p>
+      <ul class="contact">
+        <li>General: <a href="mailto:spcreationstudioes@gmail.com">spcreationstudioes@gmail.com</a></li>
         <li>Feedback: <a href="mailto:spcreationstudioes+feedback@gmail.com">spcreationstudioes+feedback@gmail.com</a></li>
+        <li>Help: <a href="mailto:spcreationstudioes+help@gmail.com">spcreationstudioes+help@gmail.com</a></li>
         <li>Support: <a href="mailto:spcreationstudioes+support@gmail.com">spcreationstudioes+support@gmail.com</a></li>
         <li><a href="https://t.me/spcreationstudios">SP Creation Studios channel on Telegram</a></li>
         <li><a href="https://github.com/tachsonu7676-rgb/typosphere-studio">TypoSphere Studio on GitHub</a></li>
