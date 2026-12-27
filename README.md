@@ -53,4 +53,8 @@ Channel: https://t.me/spcreationstudios
 
 ## Credits and rights
 
-Created by Sonu Kumar, SP Creation Studios. (c) 2026 Sonu Kumar, SP Creation Studios. All rights reserved.
+Created by Sonu Kumar, SP Creation Studios. Copyright (c) 2026 Sonu Kumar, SP Creation Studios.
+
+TypoSphere Studio is free software under the GNU General Public License, version 3 (GPL-3.0). You may study it, modify it and share it. If you distribute a modified version, it must stay under the same licence and keep the credit. There is no warranty.
+
+The full licence text is in [LICENSE](LICENSE).
